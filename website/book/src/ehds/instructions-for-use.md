@@ -1,6 +1,6 @@
 # The EHDS EHR system: instructions for use
 
-Revised 2026-11-16.
+Revised 2026-11-28.
 
 These are the instructions for use of the EHR system that FerroEHR and
 FerroBRIDGE form together. A copy accompanies each release of either product,
@@ -167,8 +167,10 @@ Replace its example names with your own.
 [audit]
 enabled = true
 purpose_codes = ["TREAT", "ETREAT"]   # the codes you agree with your callers
-emergency_purpose_codes = ["ETREAT"]  # marks an EHDS Art. 11(5) emergency access
-legal_basis = "gdpr-art-9-2-h"
+
+[audit.regulatory.legal_basis]
+lawfulness = "legal-obligation"       # the GDPR Art. 6(1) point you rely on
+condition = "health-or-social-care"   # GDPR Art. 9(2)(h)
 
 [audit.syslog]                        # or [audit.fhir_feed] for a FHIR ARR
 url = "tls://arr.example.org:6514"    # RFC 5425 TLS
@@ -359,13 +361,13 @@ knows of for this release.
 - No authentication assurance level is required until `[authz.assurance]`
   is configured.
 - An emergency access in the vital interest of the patient (EHDS Art. 11(5))
-  is marked only when the caller declares one of
-  `[audit] emergency_purpose_codes`
-  ([the emergency mark](https://ferroehr.eu/docs/latest/audit.html#emergency-access-ehds-art-115)). The
-  mark alone lifts no restriction. An EHDS Art. 8 restriction is lifted only
-  for a caller holding `authz.rbac.emergency_access_role` that declares an
-  emergency purpose
-  ([restriction of access](https://ferroehr.eu/docs/latest/security.html#restriction-of-access-by-health-professionals-ehds-art-8)).
+  is marked only when it rests on an emergency justification of your
+  `ACCESS_POLICY` (`justifications` with `emergency: true`), which the caller
+  invokes with a declared purpose and a stated reason
+  ([justified and emergency access](https://ferroehr.eu/docs/latest/ehds-logging.html#justified-and-emergency-access)).
+  It lifts each `emergency_override` and the care-relationship steps, and a
+  GDPR Art. 18 restriction of processing still refuses it
+  ([justified access](https://ferroehr.eu/docs/latest/access-control.html#justified-access-outside-the-care-relationships)).
 - An access record written before FerroEHR extended the digest of its tamper
   chain (the FerroEHR changelog names the release) keeps the original digest,
   which leaves out the purpose, legal basis,

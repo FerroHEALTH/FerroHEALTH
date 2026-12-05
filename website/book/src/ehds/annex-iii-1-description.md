@@ -1,6 +1,6 @@
 # Annex III 1: a detailed description of the EHR system
 
-Revised 2026-11-03.
+Revised 2026-12-05.
 
 EHDS Annex III point 1 ([EUR-Lex](https://eur-lex.europa.eu/eli/reg/2025/327/oj)) asks for "a detailed
 description of the EHR system", in ten points. CRA Annex VII point 1
@@ -99,7 +99,7 @@ compliance with essential cybersecurity requirements"
 - Update requirements: upgrades in place with append-only migrations, the
   image pinned by digest, and the support policy: only the newest release
   is supported, and security fixes ship only in it for at least five years
-  after each release ([`operations.md`](https://ferroehr.eu/docs/latest/operations.html#upgrades),
+  after each release ([`operations.md`](https://ferroehr.eu/docs/latest/upgrades.html#upgrades),
   [`SECURITY.md`](https://github.com/FerroHEALTH/FerroEHR/blob/main/SECURITY.md#supported-versions)).
 
 State: available.

@@ -43,8 +43,8 @@
 # its line 3 carries and revisions.md records (scripts/checks/book-revisions.sh).
 
 revised:
-  readiness: "2026-11-03"
-  technical_documentation: "2026-11-01"
+  readiness: "2026-12-05"
+  technical_documentation: "2026-12-05"
 
 regulation:
   title: >-
@@ -228,7 +228,7 @@ requirements:
           - text: Chapter II right by right, and who serves each part
             href: shared-responsibility.md#chapter-ii-right-by-right
           - text: One patient's access log, through a subject-scoped grant
-            href: https://ferroehr.eu/docs/latest/audit.html#retrieving-audit-records-iti-81
+            href: https://ferroehr.eu/docs/latest/audit-integrity.html#retrieving-audit-records-iti-81
         gap: >-
           The shared-responsibility page of the FerroHEALTH book takes the
           Chapter II rights one by one: the part the EHR system has to provide
@@ -266,9 +266,9 @@ requirements:
         status: partial
         evidence:
           - text: The access log's IHE ATNA transactions and mutual TLS
-            href: https://ferroehr.eu/docs/latest/audit.html#node-authentication-iti-19-mutual-tls
+            href: https://ferroehr.eu/docs/latest/audit-integrity.html#node-authentication-iti-19-mutual-tls
           - text: The run against independent ATNA implementations
-            href: https://ferroehr.eu/docs/latest/audit.html#against-independent-atna-implementations
+            href: https://ferroehr.eu/docs/latest/audit-integrity.html#against-independent-atna-implementations
           - text: Medical device purposes are outside the intended purpose
             href: intended-purpose.md
         gap: >-
@@ -405,9 +405,9 @@ requirements:
         status: partial
         evidence:
           - text: The five elements mapped onto fields, gaps included
-            href: https://ferroehr.eu/docs/latest/audit.html#the-ehds-logging-elements-mapped
+            href: https://ferroehr.eu/docs/latest/ehds-logging.html#the-ehds-logging-elements-mapped
           - text: The shipped category map, and the one a deployment declares
-            href: https://ferroehr.eu/docs/latest/installation/config-audit.html#auditcategories
+            href: https://ferroehr.eu/docs/latest/installation/config-audit.html#the-audit-category-register
           - text: How a deployment declares the natural person behind a token
             href: instructions-for-use.md#authentication-and-access
         gap: >-
@@ -463,7 +463,7 @@ requirements:
           - text: The access-log horizon in calendar years, and its floors
             href: https://ferroehr.eu/docs/latest/installation/config-audit.html#auditstore-the-local-audit-record-repository
           - text: Access rights per EHR, per role, per template, category and origin
-            href: https://ferroehr.eu/docs/latest/security.html#abac-attribute-based-fine-grained
+            href: https://ferroehr.eu/docs/latest/access-control.html#a-patients-own-ehr
         gap: >-
           A retention period can be keyed on the category of clinical content,
           through the category map in force, and on the origin of the data,
@@ -507,7 +507,7 @@ technical_documentation:
       - id: "1(d)"
         summary: Versions of relevant software or firmware, and update requirements.
         source: shipped
-        href: https://ferroehr.eu/docs/latest/operations.html#upgrades
+        href: https://ferroehr.eu/docs/latest/upgrades.html#upgrades
       - id: "1(e)"
         summary: Every form in which it is placed on the market or put into service.
         source: shipped

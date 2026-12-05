@@ -7,10 +7,17 @@
 # each answer, and stops the stack. No specification governs a cross-product
 # test: our own design.
 #
-#   e2e/family/run.sh [--keep]
+#   e2e/family/run.sh [--keep | --config-only]
 #
-# --keep leaves the stack running after the last step. FAMILY_E2E_COMPOSE
+# --keep leaves the stack running after the last step. --config-only stops
+# after every product image's `config check` has read its lane configuration,
+# which is how the Refresh workflow checks a moved pin. FAMILY_E2E_COMPOSE
 # names the compose command, `docker compose` by default.
+#
+# Before anything but the issuer starts, each product image checks the
+# configuration this lane gives it, so a key a release removed or renamed
+# fails the run with one line, "family-e2e: FAIL <product> config check:
+# <the product's message>", in place of a service that never turns healthy.
 #
 # Each step prints what it asks of which product. A failure prints one line,
 # "family-e2e: FAIL <product> <call>: <what was wrong>", the answer it got,
@@ -68,11 +75,13 @@ readonly DEFINITIONS=(
 )
 
 keep=0
+config_only=0
 for arg in "$@"; do
   case "$arg" in
     --keep) keep=1 ;;
+    --config-only) config_only=1 ;;
     *)
-      echo "usage: e2e/family/run.sh [--keep]" >&2
+      echo "usage: e2e/family/run.sh [--keep | --config-only]" >&2
       exit 2
       ;;
   esac
@@ -237,9 +246,19 @@ jq -e '.keys | length > 0' "$WORK/issuer/jwks.json" >/dev/null 2>&1 ||
   fail issuer "GET /family/jwks" "no key set"
 chmod 644 "$WORK/issuer/jwks.json"
 
+compose pull --quiet
+# FerroFED, FerroBRIDGE and FerroPIX join the issuer's network namespace, so
+# the issuer runs while they check their configuration.
+step lane "checking every product's configuration against its pinned image"
+COMPOSE="${compose_cmd[*]}" "$here/../../scripts/e2e/config-check.sh" family-e2e compose.yaml \
+  ferroterm ferroehr-a ferroehr-b ferropix ferrobridge ferrofed || exit 1
+if [[ "$config_only" -eq 1 ]]; then
+  step lane "every product accepts its configuration"
+  exit 0
+fi
+
 first=(issuer ferroterm ferroehr-a ferroehr-b ferropix)
 step lane "starting ${first[*]}"
-compose pull --quiet
 compose up -d --wait "${first[@]}" || fail lane "compose up" "a service did not turn healthy"
 wait_for issuer "GET /family/.well-known/openid-configuration" \
   "$ISSUER/.well-known/openid-configuration" 120

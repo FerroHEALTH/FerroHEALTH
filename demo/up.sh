@@ -5,7 +5,13 @@
 # up.sh: start the FerroHEALTH family demo of compose.yaml, seed it, and print
 # every URL and the login. README.md is the walkthrough; demo/down.sh stops it.
 #
-#   demo/up.sh
+#   demo/up.sh [--config-only]
+#
+# --config-only makes the CA and the secrets, has every product image check
+# the configuration this demo gives it, and stops there, which is how the
+# Refresh workflow checks a moved pin. A normal run makes the same check
+# before it fetches anything, and a refusal prints one line, "demo: FAIL
+# <product> config check: <the product's message>".
 #
 # It makes a development CA and the TLS keys under .work/tls, the services'
 # secrets under .work/secrets, fetches the public-domain ICD-10-CM release,
@@ -19,6 +25,17 @@
 # Needs curl, jq, openssl, git and nc. Nothing is built. DEMO CREDENTIALS ONLY.
 
 set -euo pipefail
+
+config_only=0
+case "${1:-}" in
+  "") ;;
+  --config-only) config_only=1 ;;
+  *)
+    echo "usage: demo/up.sh [--config-only]" >&2
+    exit 2
+    ;;
+esac
+
 # A command that fails outside a check still names its line.
 trap 'echo "demo: FAIL at up.sh line $LINENO" >&2' ERR
 
@@ -230,6 +247,16 @@ printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"
 chmod 644 "$WORK"/secrets/* "$TLS"/*
+
+step "checking every product's configuration against its pinned image"
+COMPOSE="${compose_cmd[*]}" ../scripts/e2e/config-check.sh demo compose.yaml \
+  ferroterm ferroterm-console ferroehr-a ferroehr-b ferroehr-c ferroehr-d \
+  ferroehr-viewer ferroehr-viewer-b ferroehr-viewer-c ferroehr-viewer-d \
+  ferropix ferropix-console ferrofed ferrofed-console ferrobridge ferrobridge-console || exit 1
+if [[ "$config_only" -eq 1 ]]; then
+  step "every product accepts its configuration"
+  exit 0
+fi
 
 step "fetching ICD-10-CM, three FHIR packages, the FerroEHR sandbox dataset and the FerroBRIDGE fixtures"
 releases=()

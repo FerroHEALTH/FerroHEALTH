@@ -8,9 +8,12 @@
 # at assembly time, so the deployed site is fresh on its own. The values
 # committed in index.html are the fallback for an assembly without a token,
 # and they rot unless something moves them. This workflow renders them in
-# place on a schedule, moves the lane's pins with scripts/e2e/pin-images.sh,
-# and, when a file changed, opens one pull request on a
-# fixed branch (or updates the open one) and enables auto-merge on it.
+# place on a schedule, moves the lane's and the demo's pins with
+# scripts/e2e/pin-images.sh, has every product image check the configuration
+# the lane and the demo give it, and, when a file changed, opens one pull
+# request on a fixed branch (or updates the open one) and enables auto-merge
+# on it. A configuration a moved pin refuses is named in the pull request,
+# whose family lane then fails on it.
 #
 # A pull request opened with the workflow token starts no workflow run of its
 # own: GitHub withholds those so a workflow cannot trigger itself. The two
@@ -38,7 +41,7 @@ jobs:
   refresh:
     name: release fallbacks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: write
       pull-requests: write
@@ -56,20 +59,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/site/render-releases.sh website/landing/index.html | tee render.log
 
-      - name: Move the family lane's image pins
+      - name: Move the family lane's and the demo's image pins
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/e2e/pin-images.sh | tee pins.log
 
+      - name: Check every product's configuration against its pin
+        # Informational here: a refusal is named in the pull request, and the
+        # family lane on its branch fails on it.
+        run: |
+          : > config.log
+          if ! git diff --quiet -- e2e/family demo; then
+            e2e/family/run.sh --config-only 2>&1 | tee -a config.log || true
+            demo/up.sh --config-only 2>&1 | tee -a config.log || true
+          fi
+
       - name: Did anything move
         id: diff
         run: |
-          if git diff --quiet -- website/landing/index.html e2e/family; then
+          if git diff --quiet -- website/landing/index.html e2e/family demo; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "refresh: the committed fallbacks and pins already match the latest releases."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            git --no-pager diff -- website/landing/index.html e2e/family
+            git --no-pager diff -- website/landing/index.html e2e/family demo
           fi
 
       - name: Commit on the refresh branch through the API
@@ -78,12 +91,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          git add -A -- website/landing/index.html e2e/family
+          git add -A -- website/landing/index.html e2e/family demo/compose.yaml
           {
             echo "Rendered by scripts/site/render-releases.sh from each product's repository:"
             echo
             grep -E '^render-releases: (Ferro|badge )' render.log | sed 's/^render-releases: /- /' || true
             grep -E '^pin-images: .* moves ' pins.log | sed 's/^pin-images: /- /' || true
+            grep -E '^(family-e2e|demo): FAIL .* config check: ' config.log | sed 's/^/- /' || true
           } > commit-body.md
           # The branch is owned by this workflow and rebuilt from the main
           # commit rendered against on every run, so it is reset there first;
@@ -95,9 +109,9 @@ jobs:
           else
             gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$base" --silent
           fi
-          git diff --cached --name-only --diff-filter=d -z -- website/landing/index.html e2e/family \
+          git diff --cached --name-only --diff-filter=d -z -- website/landing/index.html e2e/family demo/compose.yaml \
             | jq -Rs 'split("\u0000") | map(select(length > 0))' > additions.json
-          git diff --cached --name-only --diff-filter=D -z -- website/landing/index.html e2e/family \
+          git diff --cached --name-only --diff-filter=D -z -- website/landing/index.html e2e/family demo/compose.yaml \
             | jq -Rs 'split("\u0000") | map(select(length > 0))' > deletions.json
           : > contents.jsonl
           while IFS= read -r path; do
@@ -131,11 +145,20 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "The committed release fallbacks in \`website/landing/index.html\`, or the family lane's image pins in \`e2e/family/\`, moved. Rendered by \`scripts/site/render-releases.sh\` and \`scripts/e2e/pin-images.sh\` from each product's repository:"
+            echo "The committed release fallbacks in \`website/landing/index.html\`, or the image pins of the family lane in \`e2e/family/\` and of the demo in \`demo/\`, moved. Rendered by \`scripts/site/render-releases.sh\` and \`scripts/e2e/pin-images.sh\` from each product's repository:"
             echo
             grep -E '^render-releases: (Ferro|badge )' render.log | sed 's/^render-releases: /- /' || true
             grep -E '^pin-images: .* moves ' pins.log | sed 's/^pin-images: /- /' || true
             echo
+            if grep -qE '^(family-e2e|demo): FAIL .* config check: ' config.log; then
+              echo "**A moved pin refuses its configuration.** Each product's own \`config check\` named the key below; the product's release notes since the old pin (its Upgrade notes, Changed and Removed sections) give the replacement, and this pull request waits until the configuration moves with the pin:"
+              echo
+              grep -E '^(family-e2e|demo): FAIL .* config check: ' config.log | sed 's/^/- /'
+              echo
+            elif [ -s config.log ]; then
+              echo "Every product image accepts the configuration the lane and the demo give it (\`config check\`)."
+              echo
+            fi
             echo "Opened by the Refresh workflow ($RUN_URL). The required checks are dispatched onto this branch and auto-merge is enabled, so it merges by itself when they pass."
           } > pr.md
           number="$(gh pr list --repo "$REPO" --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"

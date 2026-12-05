@@ -145,7 +145,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "The committed release fallbacks in \`website/landing/index.html\`, or the image pins of the family lane in \`e2e/family/\` and of the demo in \`demo/\`, moved. Rendered by \`scripts/site/render-releases.sh\` and \`scripts/e2e/pin-images.sh\` from each product's repository:"
+            echo "The committed release fallbacks in \`website/landing/index.html\`, or the image pins of the family lane in \`e2e/family/\` and of the demo in \`demo/\`, moved. Rendered by \`scripts/site/render-releases.sh\` and \`scripts/e2e/pin-images.sh\` from each product's repository and each image's newest release:"
             echo
             grep -E '^render-releases: (Ferro|badge )' render.log | sed 's/^render-releases: /- /' || true
             grep -E '^pin-images: .* moves ' pins.log | sed 's/^pin-images: /- /' || true

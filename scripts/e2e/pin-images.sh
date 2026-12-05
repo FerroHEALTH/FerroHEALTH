@@ -17,8 +17,13 @@
 # the release, and the release notes to read for the configuration the pin
 # moves with) and exits 1 when a pin is behind. The Refresh workflow runs it
 # beside render-releases.sh, and the Pin freshness workflow files an issue
-# per image from the --check lines. No specification governs it: our own
-# design.
+# per image from the --check lines.
+#
+# The third-party images both files run (the lane's issuer, the demo's
+# Keycloak and PostgreSQL) are held the same way to their newest tag: the
+# tag of the project's latest GitHub release, or for PostgreSQL the newest
+# minor tag of the major the pin names, since a major is a deliberate move.
+# No specification governs it: our own design.
 
 set -euo pipefail
 
@@ -40,6 +45,14 @@ readonly IMAGES=(
   "ferrofed-console FerroFED"
   "ferropix-console FerroPIX"
 )
+# image reference, registry, repository, then where its newest tag is read:
+# `release:<owner/repo>` for a GitHub release, `minor` for the newest
+# `<major>.<minor>` tag on Docker Hub in the pinned major.
+readonly THIRD_PARTY=(
+  "ghcr.io/navikt/mock-oauth2-server ghcr.io navikt/mock-oauth2-server release:navikt/mock-oauth2-server"
+  "quay.io/keycloak/keycloak quay.io keycloak/keycloak release:keycloak/keycloak"
+  "postgres docker.io library/postgres minor"
+)
 readonly ACCEPT='application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json'
 
 check=0
@@ -57,15 +70,29 @@ command -v gh >/dev/null || {
   exit 1
 }
 
-# digest NAME TAG: the digest of the image index GHCR serves for the tag, or
-# nothing when the tag is not published.
-digest() {
-  local token
-  token="$(curl -fs "https://ghcr.io/token?scope=repository:ferrohealth/$1:pull" | jq -r .token)" ||
-    return 0
+# registry_digest REGISTRY REPOSITORY TAG: the digest of the image index the
+# registry serves for the tag, asked anonymously, or nothing when the tag is
+# not published.
+registry_digest() {
+  local host="$1" auth token
+  case "$1" in
+    ghcr.io) auth="https://ghcr.io/token?scope=repository:$2:pull" ;;
+    quay.io) auth="https://quay.io/v2/auth?service=quay.io&scope=repository:$2:pull" ;;
+    docker.io)
+      host="registry-1.docker.io"
+      auth="https://auth.docker.io/token?service=registry.docker.io&scope=repository:$2:pull"
+      ;;
+    *) return 0 ;;
+  esac
+  token="$(curl -fs "$auth" | jq -r .token)" || return 0
   curl -sS -I -H "Authorization: Bearer $token" -H "Accept: $ACCEPT" \
-    "https://ghcr.io/v2/ferrohealth/$1/manifests/$2" |
+    "https://$host/v2/$2/manifests/$3" |
     tr -d '\r' | awk 'tolower($1) == "docker-content-digest:" { print $2 }'
+}
+
+# digest NAME TAG: the digest GHCR serves for a product image's tag.
+digest() {
+  registry_digest ghcr.io "ferrohealth/$1" "$2"
 }
 
 behind=0
@@ -101,7 +128,53 @@ for entry in "${IMAGES[@]}"; do
   done
 done
 
+for entry in "${THIRD_PARTY[@]}"; do
+  read -r ref registry repository source <<<"$entry"
+  ref_re="$(printf '%s' "$ref" | sed 's/[.]/\\./g')"
+  for file in "${FILES[@]}"; do
+    [[ -f "$file" ]] || continue
+    # The file's first pin of the image, anchored on `image:` so `postgres`
+    # matches no other image; every reference equal to it moves with it.
+    pinned="$(grep -oE "image: $ref_re:[^@[:space:]]+@sha256:[0-9a-f]{64}" "$file" | head -n 1)" || true
+    [[ -n "$pinned" ]] || continue
+    pinned="${pinned#image: }"
+    old="${pinned#"$ref":}"
+    old_tag="${old%@*}"
+    case "$source" in
+      release:*)
+        tag="$(gh api "repos/${source#release:}/releases/latest" --jq .tag_name 2>/dev/null)" || tag=""
+        tag="${tag#v}"
+        notes="https://github.com/${source#release:}/releases"
+        ;;
+      minor)
+        tag="$(curl -fs "https://hub.docker.com/v2/repositories/$repository/tags?page_size=100&name=${old_tag%%.*}." |
+          jq -r '.results[].name' | grep -E "^${old_tag%%.*}\.[0-9]+\$" | sort -V | tail -n 1)" || tag=""
+        notes="https://hub.docker.com/_/${repository#library/}"
+        ;;
+    esac
+    if [[ -z "$tag" ]]; then
+      echo "pin-images: no newest tag of $ref could be read; the pin stays"
+      continue
+    fi
+    sha="$(registry_digest "$registry" "$repository" "$tag")"
+    if [[ ! "$sha" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+      echo "pin-images: $ref:$tag is not published yet; the pin stays"
+      continue
+    fi
+    want="$ref:$tag@$sha"
+    [[ "$pinned" == "$want" ]] && continue
+    behind=1
+    if [[ "$check" -eq 1 ]]; then
+      printf 'STALE      %s: pinned %s in %s, newest %s at %s@%s; check its release notes after %s for configuration the pin moves with (%s)\n' \
+        "$ref" "$old_tag" "$file" "$tag" "$tag" "$sha" "$old_tag" "$notes"
+      continue
+    fi
+    echo "pin-images: $file moves $ref to $tag"
+    WANT="$want" OLD="$pinned" perl -pi -e 's{\Q$ENV{OLD}\E}{$ENV{WANT}}g' "$file"
+  done
+done
+
 if [[ "$check" -eq 1 && "$behind" -eq 1 ]]; then
-  echo "pin-images: a pin is behind its product's latest release" >&2
+  echo "pin-images: a pin is behind its latest release" >&2
   exit 1
 fi

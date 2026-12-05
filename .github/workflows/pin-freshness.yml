@@ -1,17 +1,18 @@
 # SPDX-FileCopyrightText: Cadasto B.V.
 # SPDX-License-Identifier: Apache-2.0
 
-# Pin freshness: every product image the family end-to-end lane and the
-# family demo pin, read against that product's latest release and the digest
-# of its image index by scripts/e2e/pin-images.sh --check, with one issue per
-# image behind, so a pin that falls behind is never silent.
+# Pin freshness: every image the family end-to-end lane and the family demo
+# pin, read by scripts/e2e/pin-images.sh --check against its newest release
+# and the digest of its image index (a product's latest release, a
+# third-party project's latest release or newest minor tag), with one issue
+# per image behind, so a pin that falls behind is never silent.
 #
-# The Refresh workflow moves the lane's pins every six hours through an
-# auto-merged pull request, so a pin still behind on main here means that
-# pull request did not merge (a red lane, a refused check) or the pin lives in
-# a file Refresh does not move. Each image's issue stays open and is
-# rewritten while its pin stays behind. No specification governs it: our own
-# design, after the pin-freshness lanes of the product repositories.
+# The Refresh workflow moves the lane's and the demo's pins every six hours
+# through an auto-merged pull request, so a pin still behind on main here
+# means that pull request did not merge (a red lane, a refused check). Each
+# image's issue stays open and is rewritten while its pin stays behind. No
+# specification governs it: our own design, after the pin-freshness lanes of
+# the product repositories.
 name: Pin freshness
 
 on:
@@ -69,21 +70,27 @@ jobs:
           set -euo pipefail
           awk '$1 == "STALE" { image = $2; sub(/:$/, "", image); print image }' pins.txt | sort -u > behind.txt
           while read -r image; do
-            if ! [[ "$image" =~ ^ghcr\.io/ferrohealth/[a-z0-9-]+$ ]]; then
-              echo "not a product image: $image" >&2
+            if ! [[ "$image" =~ ^[a-z0-9./-]+$ ]]; then
+              echo "not an image reference: $image" >&2
               exit 1
             fi
-            title="Pin behind the product's latest release: $image"
+            if [[ "$image" =~ ^ghcr\.io/ferrohealth/ ]]; then
+              title="Pin behind the product's latest release: $image"
+              found="pinned behind the latest release of the product that publishes it"
+            else
+              title="Pin behind its newest release: $image"
+              found="pinned behind its newest release"
+            fi
             {
-              echo "\`scripts/e2e/pin-images.sh --check\` found \`$image\` pinned behind the latest release of the product that publishes it."
+              echo "\`scripts/e2e/pin-images.sh --check\` found \`$image\` $found."
               echo
               echo '```text'
               grep -F "STALE      $image: " pins.txt
               echo '```'
               echo
-              echo "The Refresh workflow moves the family lane's pins through the \`chore/refresh-release-fallbacks\`"
-              echo "pull request: when it is open, read why it has not merged. A pin of \`demo/compose.yaml\` moves by hand,"
-              echo "with the configuration the release notes the line names ask for."
+              echo "The Refresh workflow moves the pins of the family lane and the demo through the"
+              echo "\`chore/refresh-release-fallbacks\` pull request, which names any configuration a moved pin refuses:"
+              echo "when it is open, read why it has not merged, and move the configuration the release notes the line names ask for."
               echo
               echo "Reported by [this run]($RUN_URL)."
             } > body.md

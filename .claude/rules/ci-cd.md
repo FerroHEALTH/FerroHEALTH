@@ -36,6 +36,9 @@ Security Cheat Sheet, SLSA v1.0, and OpenSSF Scorecard.
   SVG is what `scripts/diagrams/ferrohealth-architecture.py` draws.
 - `book revisions`: `scripts/checks/book-revisions.sh`, every page of the
   family book is dated and `revisions.md` agrees.
+- `family lane scope` and `family`: whether the change reaches the family
+  end-to-end lane, and the lane itself, called from `family-e2e.yml` when it
+  does.
 
 `pages.yml` installs the documentation toolchain pinned in
 `scripts/site/toolchain.sh` (through the SHA-pinned `taiki-e/install-action`),
@@ -60,9 +63,14 @@ the squash merge, which satisfies the ruleset's signature rule; a `git commit`
 pushed from the runner is unsigned and leaves the pull request blocked. Nothing in it
 needs a secret beyond the workflow token.
 
-`family-e2e.yml` runs the family end-to-end lane weekly, on dispatch and on a
-pull request that touches it. A failed run outside a pull request (the
-schedule, a dispatch, the Refresh workflow's runs on its branch) opens the
+`family-e2e.yml` runs the family end-to-end lane weekly and on dispatch, and
+`ci.yml` calls it as a reusable workflow, so `conclusion` waits on it, for a
+pull request or a merge group that touches `e2e/family/`, `scripts/e2e/` or
+the workflow, and for every dispatched CI run. A change that touches none of
+them skips the lane, and `conclusion` passes. The ruleset therefore requires
+no check of its own for the lane. A failed run outside a pull request or a
+merge group (the schedule, a dispatch, the Refresh workflow's runs on its
+branch) opens the
 issue `The family end-to-end lane is failing` through
 `scripts/gh/fields.sh new`, or comments on it while it is open, so a red lane
 is never silent.

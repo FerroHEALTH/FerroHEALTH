@@ -22,6 +22,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # `site` is a required check, so a merge queue entry waits for it.
+  merge_group:
   schedule:
     # 17 past every sixth hour. Off the hour, because the hour is when
     # everybody else's cron runs and GitHub drops scheduled jobs under load.
@@ -30,10 +32,13 @@ on:
 
 permissions: {}
 
-# One concurrency group serializes the Pages deployment. cancel-in-progress is
-# false so an in-flight publish finishes instead of being cut off half-written.
+# One concurrency group per ref serializes the Pages deployment from main.
+# cancel-in-progress is false so an in-flight publish finishes instead of being
+# cut off half-written. A group admits one pending run and cancels the one
+# before it, so a pull request or a merge group gets its own group and a
+# scheduled run on main never cancels its required `site` check.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -83,8 +88,9 @@ jobs:
           path: _site
 
   # Publish the artifact. Only main deploys: a pull request verifies the site
-  # and stops, and a dispatched build on another branch (refresh.yml runs one to
-  # report the `site` check) stops the same way.
+  # and stops, and a merge group (its ref is a gh-readonly-queue branch) or a
+  # dispatched build on another branch (refresh.yml runs one to report the
+  # `site` check) stops the same way.
   deploy:
     name: deploy
     needs: build

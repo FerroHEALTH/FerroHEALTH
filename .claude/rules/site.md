@@ -73,11 +73,10 @@ beyond that script and the pinned mdbook, no runtime dependency.
   book describes its status, it says the product is paused; it is never
   counted among the six products and never removed.
 - **No hand-typed version, and no hand-typed status.** A fact a product moves
-  carries a marker (`data-rel`, `data-rel-plain`, `data-rel-date`,
-  `data-pushed`) and is filled by `scripts/site/render-releases.sh` from that
+  carries a marker (`data-rel`, `data-rel-date`, `data-pushed`) and is filled by `scripts/site/render-releases.sh` from that
   product's repository: the latest release, its date, and the last push. The
   committed value is real so an assembly without a token still produces
-  commands that run, and `.github/workflows/refresh.yml` moves it through a
+  a true page, and `.github/workflows/refresh.yml` moves it through a
   pull request when a product releases. A specification version, a database
   version, a FHIR release name, a code system list or a crate list is not
   rendered and so is not typed: the page names the standard and links the

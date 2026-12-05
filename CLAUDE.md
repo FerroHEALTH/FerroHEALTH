@@ -167,8 +167,8 @@ and narrow.
   corpus is FerroEHR's `docs/law/`).
 - **Never type a version or a status.** A fact a product moves (its latest
   release, the release date, the last push, whether it has a repository at all)
-  carries a `data-rel`, `data-rel-plain`, `data-rel-date`, `data-pushed` or
-  `data-repo` marker and is filled by `scripts/site/render-releases.sh` from
+  carries a `data-rel`, `data-rel-date`, `data-pushed` or `data-repo`
+  marker and is filled by `scripts/site/render-releases.sh` from
   that product's repository. Every figure in the EHDS section is a product's
   own CI badge behind a `data-badge` and `data-badge-label` marker, and the
   section never says certified, compliant, conformant or ready

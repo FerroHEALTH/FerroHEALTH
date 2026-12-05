@@ -234,6 +234,78 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: scripts/checks/ehds-tracker.sh
 
+  # Does this change reach the family end-to-end lane? A pull request compares
+  # its merge commit with the first parent, which is the base it merges into;
+  # a merge group compares its head with its base. A dispatched run always
+  # runs the lane, since the Refresh workflow dispatches CI onto the branch
+  # where it moved the lane's pins. A push to main runs no lane: the pull
+  # request or the merge group already ran it on that tree, and the weekly
+  # schedule in family-e2e.yml catches drift in the images.
+  family-scope:
+    name: family lane scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Decide from the changed paths
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          # The paths family-e2e.yml depends on: the lane, its pin script, and
+          # the workflow itself.
+          LANE_PATHS: ^(e2e/family/|scripts/e2e/|\.github/workflows/family-e2e\.yml$)
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            workflow_dispatch)
+              echo "dispatched: the lane runs"
+              echo "run=true" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+            pull_request)
+              base="$(git rev-parse HEAD^1)"
+              ;;
+            merge_group)
+              git fetch --no-tags --depth=1 origin "$GROUP_BASE"
+              base="$GROUP_BASE"
+              ;;
+            *)
+              echo "$EVENT: the lane runs only on a pull request, a merge group or a dispatch"
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+          changed="$(git diff --name-only "$base" HEAD)"
+          printf 'changed against %s:\n%s\n' "$base" "$changed"
+          if grep -Eq "$LANE_PATHS" <<<"$changed"; then
+            echo "the change reaches the family lane: it runs"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "the change does not reach the family lane: it is skipped"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The family end-to-end lane, called as a reusable workflow so its schedule
+  # and its dispatch stay in family-e2e.yml. The caller grants what the called
+  # jobs ask (a called workflow can only narrow it): `issues: write` is for the
+  # red-lane report, which never runs for a pull request or a merge group.
+  family-lane:
+    name: family
+    needs: family-scope
+    if: needs.family-scope.outputs.run == 'true'
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/family-e2e.yml
+
   # conclusion: the one status check the branch ruleset requires. It `needs`
   # every other job and runs on `always()`, so it reports even when a job is
   # skipped. It fails if any needed job failed or was cancelled, and passes when
@@ -254,6 +326,8 @@ jobs:
       - book-revisions
       - ehds-pages
       - ehds-tracker
+      - family-scope
+      - family-lane
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

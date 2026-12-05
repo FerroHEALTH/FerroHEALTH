@@ -6,31 +6,31 @@
 # synthetic patient by e2e/family/run.sh. A broken step fails the run with one
 # line naming the product and the call, followed by the stack's logs.
 #
-# It runs on demand, weekly, and on a pull request that touches the lane. The
-# Refresh workflow dispatches it onto its branch when a product release moves
-# a pin, because a pull request the workflow token opens starts no run of its
-# own. Nothing here builds an image or needs a secret. A failed run that is
-# no pull request's (the schedule, a dispatch, the Refresh workflow's runs on
-# its branch) opens one issue or comments on the open one, so a red lane is
-# never silent.
+# It runs on demand and weekly, and CI calls it (workflow_call) for a pull
+# request or a merge group that touches the lane and for every dispatched CI
+# run, so CI's required `conclusion` check waits on it. The Refresh workflow
+# dispatches CI onto its branch when a product release moves a pin, because a
+# pull request the workflow token opens starts no run of its own. Nothing here
+# builds an image or needs a secret. A failed run that is no pull request's or
+# merge group's (the schedule, a dispatch, the Refresh workflow's runs on its
+# branch) opens one issue or comments on the open one, so a red lane is never
+# silent.
 name: Family end-to-end
 
 on:
   workflow_dispatch:
+  workflow_call:
   schedule:
     # Mondays at 05:17 UTC, off the hour.
     - cron: "17 5 * * 1"
-  pull_request:
-    branches: [main]
-    paths:
-      - "e2e/family/**"
-      - "scripts/e2e/**"
-      - ".github/workflows/family-e2e.yml"
 
 permissions: {}
 
+# A called run sees the caller's github context, so github.workflow keeps a
+# run CI started apart from a scheduled or dispatched one on the same ref, and
+# a group never matches CI's own (a shared group cancels the running caller).
 concurrency:
-  group: family-e2e-${{ github.ref }}
+  group: family-e2e-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -56,12 +56,15 @@ jobs:
       - name: Run the lane
         run: e2e/family/run.sh
 
-  # A red lane outside a pull request reaches the tracker: one open issue,
-  # with a comment per failed run while it stays open.
+  # A red lane outside a pull request or a merge group reaches the tracker:
+  # one open issue, with a comment per failed run while it stays open.
   report:
     name: report a red lane
     needs: lane
-    if: failure() && github.event_name != 'pull_request'
+    if: >-
+      failure()
+      && github.event_name != 'pull_request'
+      && github.event_name != 'merge_group'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

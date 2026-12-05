@@ -502,15 +502,27 @@
               standard covers. A use with no post-quantum standard, or one a
               third party runs without offering a post-quantum form, stays in
               the list and out of the fraction. FerroAUDIT counts all of its
-              uses. The uses that remain fall into four kinds:
+              uses. By default every product and shared library negotiates
+              TLS 1.3 and offers X25519MLKEM768 first. The list names only the
+              uses where that cannot happen, in four kinds:
             </p>
             <ul class="pq-kinds">
               <li><strong>No standard yet:</strong> TLS 1.2, for which no
-                post-quantum key exchange will be specified (RFC 9851 §2);
-                the XML Signature and XML Encryption of SAML; OpenID4VP
-                response encryption, for which OpenID4VC HAIP names no
-                post-quantum key agreement; Standard Webhooks signatures;
-                and the grants of the Nuts network.</li>
+                post-quantum key exchange will be specified (RFC 9851 §2). A
+                connection falls back to it only with a peer that cannot speak
+                TLS 1.3, and only where TLS 1.2 is still accepted: where an
+                operator lowers <code>min_version</code> for such a peer, which
+                the eHDSI Cryptographic Algorithms (§3) and IHE ATNA allow; in
+                FerroTERM's NTS add-on, whose default minimum is TLS 1.2
+                because the Dutch national terminology server speaks only
+                TLS 1.2; and in FerroBRIDGE's MLLP listener, its PostgreSQL and
+                AMQP clients and its clients for remote references and inbound
+                recovery calls, which accept TLS 1.2 beside TLS 1.3 by default.
+                The other uses with no standard are the XML Signature and XML
+                Encryption of SAML; OpenID4VP response encryption, for which
+                OpenID4VC HAIP names no post-quantum key agreement; the
+                public-key form of Standard Webhooks signatures (the HMAC form
+                is safe); and the grants of the Nuts network.</li>
               <li><strong>Counterparties and services:</strong> a client,
                 issuer, wallet or sign-in system that signs with a classical
                 JOSE algorithm; GitHub's OIDC token for crates.io publishing,

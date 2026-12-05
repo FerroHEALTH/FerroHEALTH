@@ -46,8 +46,12 @@ lints the book with `mdbook-lint`, assembles the site with the book, runs
 about the change.
 
 `refresh.yml` runs every six hours. It renders the committed fallbacks in
-`index.html` in place with `scripts/site/render-releases.sh` and, when the file
-changed, resets `chore/refresh-release-fallbacks` to the main commit it
+`index.html` in place with `scripts/site/render-releases.sh`, moves the image
+pins of the family lane and the demo with `scripts/e2e/pin-images.sh`, has
+every product image check the configuration the lane and the demo give it
+(`scripts/e2e/config-check.sh`, through `e2e/family/run.sh --config-only` and
+`demo/up.sh --config-only`) and names a refusal in the pull request, and, when
+a file changed, resets `chore/refresh-release-fallbacks` to the main commit it
 rendered against and commits there through the GraphQL `createCommitOnBranch`
 mutation, opens or updates one pull request, dispatches `ci.yml` and
 `pages.yml` onto that branch (a pull request the workflow token opens starts no

@@ -18,7 +18,8 @@
 # A pull request opened with the workflow token starts no workflow run of its
 # own: GitHub withholds those so a workflow cannot trigger itself. The two
 # required checks are dispatched onto the branch by hand instead, because
-# workflow_dispatch is the one event the token may raise. A check attaches to
+# workflow_dispatch is the one event the token may raise. A dispatched CI run
+# carries the family lane, so `conclusion` waits on it. A check attaches to
 # the commit it ran on, which is where the ruleset reads it from, so auto-merge
 # fires when both pass. The branch commit is made through the GraphQL
 # createCommitOnBranch mutation, and the squash merge is a new commit, so both
@@ -178,7 +179,6 @@ jobs:
         run: |
           gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
           gh workflow run pages.yml --repo "$REPO" --ref "$BRANCH"
-          gh workflow run family-e2e.yml --repo "$REPO" --ref "$BRANCH"
 
       - name: Enable auto-merge
         if: steps.diff.outputs.changed == 'true'

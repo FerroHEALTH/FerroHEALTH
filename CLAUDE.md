@@ -111,7 +111,8 @@ in step.
   `pages.yml` (assemble, check, deploy from main every six hours and on push),
   `refresh.yml` (re-render the committed fallbacks, move the family lane's
   pins, open one pull request, auto-merge), `family-e2e.yml` (the family
-  end-to-end lane, with one issue for a red run outside a pull request) and
+  end-to-end lane, which `ci.yml` calls for a change that reaches it, with one
+  issue for a red run outside a pull request) and
   `pin-freshness.yml` (one issue per product image pin behind its latest
   release, weekly).
 

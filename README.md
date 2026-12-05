@@ -59,7 +59,7 @@ crates compiled into the products and never run on its own:
 |---|---|
 | [FerroAUDIT](https://github.com/FerroHEALTH/FerroAUDIT) | The audit trail: IHE ATNA and BALP, and the EHDS access record |
 | [FerroUI](https://github.com/FerroHEALTH/FerroUI) | The components every operator console is built from |
-| [FerroSYS](https://github.com/FerroHEALTH/FerroSYS) | The system plumbing every product shares: secrets, configuration, telemetry, health, the HTTP stack and the usage report |
+| [FerroSYS](https://github.com/FerroHEALTH/FerroSYS) | The system plumbing every product shares: secrets, configuration, telemetry, health, the HTTP stack, the usage report, the performance gate and post-quantum OpenPGP signatures |
 
 ![What calls what across the FerroHEALTH family](assets/diagrams/ferrohealth-architecture.svg)
 

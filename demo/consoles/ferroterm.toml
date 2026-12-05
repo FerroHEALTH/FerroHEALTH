@@ -16,13 +16,13 @@ public_url = "https://localhost:8085/"
 url = "https://ferroterm:8080/"
 
 [ferroterm.server.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [ferroterm.admin]
 url = "https://ferroterm:8081/"
 
 [ferroterm.admin.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [oidc]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"

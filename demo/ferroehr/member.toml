@@ -57,7 +57,7 @@ identifier_issuer = "urn:ferroehr:basic-user"
 identifier_type = "login"
 
 # The demo realm: people sign in through the viewers, and the service
-# accounts of FerroFED's gateway and FerroBRIDGE call as themselves. Keycloak
+# account of FerroFED's gateway calls as itself. Keycloak
 # names a service account by its user id, which the realm import fixes.
 [[auth.issuer]]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -66,7 +66,7 @@ profile = "keycloak"
 audience = ["ferroehr"]
 first_party_clients = ["ferroehr-viewer"]
 role_claims = ["roles", "groups", "entitlements", "realm_access.roles"]
-app_only = [{ subjects = ["de000000-0000-4000-8000-000000000001", "de000000-0000-4000-8000-000000000003"] }]
+app_only = [{ subjects = ["de000000-0000-4000-8000-000000000001"] }]
 
 [[auth.party]]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -96,7 +96,7 @@ roles = ["ADMIN", "USER"]
 # grants count.
 [auth.smart]
 discovery = true
-backend_clients = ["ferrofed-gateway", "ferrobridge-cdr"]
+backend_clients = ["ferrofed-gateway"]
 
 [[auth.scim.client]]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo-services"
@@ -150,15 +150,6 @@ path = { "openEHR-DEMOGRAPHIC-PERSON.healthcare_professional.v1.0.0" = "/identit
 
 [authz.party_binding.professional_role]
 template_id = "openEHR-DEMOGRAPHIC-ROLE.healthcare_professional.v1.0.0"
-
-# FerroBRIDGE commits the Condition template's compositions as a system
-# client, relaying the FHIR resource a person wrote.
-[[authz.system_client]]
-issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
-client_id = "ferrobridge-cdr"
-provider = { issuer = "urn:oid:2.999.4", id = "ferrohealth-demo" }
-writes = ["ferrobridge.diagnose.v1"]
-origins = ["relay"]
 
 [terminology]
 on_error = "accept"

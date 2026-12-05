@@ -49,8 +49,8 @@ readonly FHIR_PACKAGES=(
   "https://packages2.fhir.org/web/hl7.fhir.uv.v2mappings-1.0.0.tgz 49004948e7589ccc663b3df89f831b3cbf4c2dd1ef67c859633dd50cc81581a0"
 )
 # FerroBRIDGE's HL7 v2 value maps, the package FerroPIX's HL7 v2 face
-# translates through beside the guide's, from FerroBRIDGE v0.0.27.
-readonly HL7V2_VALUES_BASE=https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/3b1354628f0c1fcba8a66404a31d48427b71100f/terminology/hl7v2-values
+# translates through beside the guide's, from FerroBRIDGE v0.0.32.
+readonly HL7V2_VALUES_BASE=https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/e441c20f65b50aa2b3a1b92b79cc6448fdf95da6/terminology/hl7v2-values
 readonly HL7V2_VALUES=(
   "ConceptMap-table-address-type-to-hl70190.json d28b3ff53aa63821b301b5683d946480673b1ac1e0421615e7c979c2ad5bda68"
   "ConceptMap-table-address-use-to-hl70190.json 46a80f233cccb42f4bf671c612f70049e234ab46414eb31d56d3e32b08cf7aff"
@@ -221,6 +221,14 @@ pix_password="$(openssl rand -hex 16)"
 printf '%s' "$pix_password" >"$WORK/secrets/ferropix-db-password"
 printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix' "$pix_password" \
   >"$WORK/secrets/ferropix-db-url"
+# FerroBRIDGE's state store on the compose network, without TLS, and its
+# sealing and lookup keys; the store starts empty on every run.
+bridge_password="$(openssl rand -hex 16)"
+printf '%s' "$bridge_password" >"$WORK/secrets/ferrobridge-state-password"
+printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=disable' \
+  "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
+openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
+openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"
 chmod 644 "$WORK"/secrets/* "$TLS"/*
 
 step "fetching ICD-10-CM, three FHIR packages, the FerroEHR sandbox dataset and the FerroBRIDGE fixtures"
@@ -240,6 +248,15 @@ for entry in "${FHIR_PACKAGES[@]}"; do
   if [[ ! -d "$WORK/ferroterm-packages/$name/package" ]]; then
     mkdir -p "$WORK/ferroterm-packages/$name"
     tar -xzf "$WORK/ferroterm-releases/${url##*/}" -C "$WORK/ferroterm-packages/$name" package
+  fi
+done
+# TODO(#160): serve the package whole once FerroTERM loads it. FerroTERM 0.5.0
+# refuses to start on a NamingSystem with a uniqueId of no type, which R4
+# requires (NamingSystem.uniqueId.type 1..1), and the package's MeSH and LOINC
+# ones carry such a uniqueId, so each such file is left out.
+for file in "$WORK"/ferroterm-packages/hl7.terminology.r4/package/NamingSystem-*.json; do
+  if jq -e '[.uniqueId[]? | select(.type == null)] | length > 0' "$file" >/dev/null; then
+    rm -f "$file"
   fi
 done
 for entry in "${HL7V2_VALUES[@]}"; do
@@ -367,7 +384,7 @@ member_url() {
 }
 
 # FerroBRIDGE's Condition template is already stored, by the definitions
-# one-shots, since member A checks its system client's writes at start.
+# one-shots, since its mapping compiles against it when the facade starts.
 step "uploading the synthetic evaluation template to every member through FerroFED's fan-out"
 seed_token="$(token demo-seed)"
 status="$(call POST "$FED/v1/definition/template/adl1.4" -H "Authorization: Bearer $seed_token" \
@@ -378,7 +395,6 @@ status="$(call POST "$FED/v1/definition/template/adl1.4" -H "Authorization: Bear
   "$WORK/answer" >/dev/null || fail "FerroFED's template fan-out did not reach every member"
 
 step "seeding the patients across the hospitals, FerroPIX and the members"
-eva_a=""
 number=0
 while IFS=$'\t' read -r patient given family gender birth bsn members; do
   [[ -z "$patient" || "$patient" == \#* ]] && continue
@@ -397,7 +413,6 @@ while IFS=$'\t' read -r patient given family gender birth bsn members; do
       <<<"$person")"
     [[ "$patient" == ffd-test-0004 ]] && continue
     alias_id="$(pseudonym "$n" "urn:oid:2.999.3.$index" "$mrn")"
-    [[ "$patient-$n" == ffd-test-0001-a ]] && eva_a="$alias_id"
     ehr_id="$(printf '%s%s%s%s%s%s%s%s' "$n" "$n" "$n" "$n" "$n" "$n" "$n" "$n")-$n$n$n$n-4$n$n$n-8$n$n$n-$(printf '%012d' "$number")"
     status="$(call PUT "$(member_url "$n")/ehr/$ehr_id" -u "$CDR_USER" -H 'Content-Type: application/json' \
       -H 'Prefer: return=minimal' --data-binary "$(ehr_status "$alias_id" "urn:oid:2.999.7.$index")")"
@@ -439,9 +454,11 @@ SANDBOX_BASE=http://127.0.0.1:8081 SANDBOX_IDENTITIES="$identities" SANDBOX_TERM
 
 step "starting FerroBRIDGE and writing a Condition through its facade"
 compose up -d --wait --wait-timeout 300 ferrobridge || fail "FerroBRIDGE did not turn healthy"
-condition="$(jq -n --arg id "$eva_a" '{resourceType: "Condition",
+# The facade asks FerroPIX for Eva's pseudonym in member A's clinical domain,
+# the subject of her EHR there, by her demo patient identifier.
+condition="$(jq -n --arg ps "$PATIENT_SYSTEM" '{resourceType: "Condition",
   meta: {profile: ["http://example.org/fhir/StructureDefinition/family-e2e-condition"]},
-  subject: {identifier: {system: "urn:oid:2.999.7.1", value: $id}},
+  subject: {identifier: {system: $ps, value: "ffd-test-0001"}},
   code: {text: "Seasonal allergic rhinitis"},
   verificationStatus: {coding: [{system: "http://example.org/fhir/CodeSystem/family-e2e-finding", code: "alpha"}]},
   onsetDateTime: "2026-04-02T09:00:00+02:00"}')"

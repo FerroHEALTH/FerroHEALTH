@@ -173,22 +173,27 @@ curl -s -H "Authorization: Bearer $token" http://localhost:8090/fhir/Condition/<
 
 Each product checks Keycloak's tokens itself; none of them issues tokens. The
 servers read the issuer at `https://keycloak.localhost:8443/realms/ferrohealth-demo`
-and trust the development CA through their `[auth.tls]` table (FerroFED,
-which takes none, through `SSL_CERT_FILE`). The containers reach that name
-through a network alias, and your browser resolves every `*.localhost` name
-to loopback, so the issuer URL is the same on both sides. Each server reads
-the issuer under its Keycloak preset, which names a service account by its
-user id, so the import in `keycloak/` fixes those ids and each server lists
-the service accounts that call it.
+and trust the development CA through their `[auth.tls]` table, as a root
+with no revocation check, since the demo CA publishes no CRL or OCSP
+responder. The containers reach that name through a network alias, and your
+browser resolves every `*.localhost` name to loopback, so the issuer URL is
+the same on both sides. Each server reads the caller from the token's
+standard claims: a token whose `sub` is its `client_id` is a machine's, and
+any other names a user. Keycloak names a service account by its user id, so
+the clients that call FerroPIX as machines (the hospitals, the members and
+FerroFED) carry a mapper that writes their client id as `sub`, and Keycloak
+decides which clients reach each server through the audience it writes. The
+products read RFC 9068 access tokens, so every client whose token reaches
+FerroPIX, FerroFED, FerroTERM or FerroBRIDGE has Keycloak type it `at+jwt`.
 
 The servers that call one another use client credentials: FerroFED to the
 members and to FerroPIX, each member to FerroPIX for its pseudonyms, and
-FerroBRIDGE to member A. FerroFED authenticates to Keycloak for the members
+FerroBRIDGE to FerroPIX as member A's client. FerroFED authenticates to Keycloak for the members
 with a client assertion signed by its own key, whose key set Keycloak reads
 from the gateway; every other client secret is `demo-` followed by the client
 id, and is written in `keycloak/ferrohealth-demo-realm.json`.
 
-Three choices follow from what the products require today:
+Four choices follow from what the products require today:
 
 - **Every person at a FerroEHR member is a demographic PERSON.** A member
   refuses a person, Basic user or Keycloak login, whose login no PERSON
@@ -198,10 +203,18 @@ Three choices follow from what the products require today:
   users at every member through FerroEHR's SCIM endpoint, as two clients of
   the second Keycloak issuer, `ferrohealth-demo-services`, whose tokens
   FerroEHR reads as a machines issuer.
-- **FerroBRIDGE writes as a system client.** Member A admits its commits only
-  for the templates its `[[authz.system_client]]` lists, and checks at start
-  that it holds them, so the same one-shot stores FerroBRIDGE's Condition
-  template before the member serves. FerroFED's template fan-out then uploads
+- **FerroBRIDGE names each EHR by FerroPIX's pseudonym.** The facade asks
+  FerroPIX for the patient's pseudonym in member A's clinical domain, the
+  subject of the patient's EHR there, as member A's own client, the domain's
+  one consumer, and keeps its identity map in a PostgreSQL database of its
+  own (`ferrobridge-postgres`).
+- **FerroBRIDGE writes as member A's Basic user.** Under a client credentials
+  grant the facade names no identified composer, which member A refuses for a
+  relayed act (FerroHEALTH/FerroBRIDGE#2661), so FerroBRIDGE commits as the
+  Basic user `ferroehr`, as the family lane does. The facade compiles its
+  mapping against the templates member A holds when it starts, so the same
+  one-shot stores FerroBRIDGE's Condition template before the member serves.
+  FerroFED's template fan-out then uploads
   the other synthetic template to all four members in one request. FerroFED
   reaches the members under its own token, for queries and template uploads;
   it carries no person's commit.

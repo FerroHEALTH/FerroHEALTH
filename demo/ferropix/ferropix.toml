@@ -23,33 +23,17 @@ key_file = "/run/demo-tls/ferropix.key"
 url_file = "/run/secrets/ferropix-db-url"
 data_key_file = "/run/secrets/ferropix-data-key"
 
-# The demo realm, a `persons` issuer: people sign in through the console,
-# and the service accounts of the hospitals, the members, FerroFED and the
-# seed's steward call as themselves. Keycloak names a service account by its
-# user id, which the realm import fixes.
+# The demo realm. FerroPIX reads each caller from the token's standard
+# claims: the service accounts of the hospitals, the members and FerroFED
+# call as machines, since the realm writes their client id as `sub`, and
+# people sign in through the console. The realm's client registry decides
+# which clients reach FerroPIX, through the audience its tokens name.
 [auth.issuer.demo]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
-kind = "persons"
-preset = "keycloak"
 audience = ["ferropix"]
 
-[auth.issuer.demo.profile]
-first_party_clients = ["ferropix-console"]
-app_only = [{ subjects = [
-  "de000000-0000-4000-8000-000000000002",
-  "de000000-0000-4000-8000-000000000004",
-  "de000000-0000-4000-8000-000000000005",
-  "de000000-0000-4000-8000-000000000006",
-  "de000000-0000-4000-8000-000000000007",
-  "de000000-0000-4000-8000-000000000008",
-  "de000000-0000-4000-8000-000000000009",
-  "de000000-0000-4000-8000-00000000000a",
-  "de000000-0000-4000-8000-00000000000b",
-  "de000000-0000-4000-8000-00000000000e",
-] }]
-
 [auth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 # The Patient Identity Sources the demo realm, named by its table, vouches
 # for: one per hospital, and the registry that vouches for the two
@@ -84,7 +68,7 @@ domain = "urn:oid:2.999.3.5"
 url = "https://ferroterm:8080/r4"
 
 [terminology.endpoint.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 # Every grade goes to the review queue, so the steward flow has a certain, a
 # probable and a possible pair to decide.
@@ -95,6 +79,7 @@ auto_link = false
 system = "urn:oid:2.999.1.1"
 name = "FerroHEALTH demo patient identifier"
 kind = "authoritative"
+identifier_type = "NI"
 source_client_id = "demo-registry"
 sensitive = false
 
@@ -102,6 +87,7 @@ sensitive = false
 system = "urn:oid:2.16.840.1.113883.2.4.6.3"
 name = "BSN (test numbers only)"
 kind = "authoritative"
+identifier_type = "NI"
 source_client_id = "demo-registry"
 
 # Each hospital's patient numbers, and the ehr_ids of its FerroEHR member,
@@ -110,6 +96,7 @@ source_client_id = "demo-registry"
 system = "urn:oid:2.999.3.1"
 name = "Hospital A patient number"
 kind = "local"
+identifier_type = "MR"
 source_client_id = "hospital-a"
 sensitive = false
 
@@ -117,6 +104,7 @@ sensitive = false
 system = "urn:oid:2.999.3.2"
 name = "Hospital B patient number"
 kind = "local"
+identifier_type = "MR"
 source_client_id = "hospital-b"
 sensitive = false
 
@@ -124,6 +112,7 @@ sensitive = false
 system = "urn:oid:2.999.3.3"
 name = "Hospital C patient number"
 kind = "local"
+identifier_type = "MR"
 source_client_id = "hospital-c"
 sensitive = false
 
@@ -131,6 +120,7 @@ sensitive = false
 system = "urn:oid:2.999.3.4"
 name = "Hospital D patient number"
 kind = "local"
+identifier_type = "MR"
 source_client_id = "hospital-d"
 sensitive = false
 
@@ -138,6 +128,7 @@ sensitive = false
 system = "urn:oid:2.999.2.1"
 name = "Member A (Hospital A) ehr_id"
 kind = "local"
+identifier_type = "PI"
 source_client_id = "hospital-a"
 sensitive = false
 
@@ -145,6 +136,7 @@ sensitive = false
 system = "urn:oid:2.999.2.2"
 name = "Member B (Hospital B) ehr_id"
 kind = "local"
+identifier_type = "PI"
 source_client_id = "hospital-b"
 sensitive = false
 
@@ -152,6 +144,7 @@ sensitive = false
 system = "urn:oid:2.999.2.3"
 name = "Member C (Hospital C) ehr_id"
 kind = "local"
+identifier_type = "PI"
 source_client_id = "hospital-c"
 sensitive = false
 
@@ -159,6 +152,7 @@ sensitive = false
 system = "urn:oid:2.999.2.4"
 name = "Member D (Hospital D) ehr_id"
 kind = "local"
+identifier_type = "PI"
 source_client_id = "hospital-d"
 sensitive = false
 
@@ -166,6 +160,7 @@ sensitive = false
 system = "urn:oid:2.999.3.5"
 name = "Hospital E patient number (HL7 v2)"
 kind = "local"
+identifier_type = "MR"
 source_client_id = "hospital-e"
 sensitive = false
 
@@ -174,6 +169,7 @@ sensitive = false
 system = "urn:oid:2.999.2.5"
 name = "Member E (suspended) ehr_id"
 kind = "local"
+identifier_type = "PI"
 source_client_id = "hospital-e"
 sensitive = false
 

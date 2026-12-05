@@ -27,17 +27,14 @@ per_node_timeout = "10s"
 overall_timeout = "25s"
 node_selection = "ask-all"
 
-# The lane's issuer, read over loopback in the issuer's network namespace:
-# the clinician's token is admitted through the lane's one client, and its
+# The lane's issuer, read over loopback in the issuer's network namespace.
+# The gateway reads the clinician from the token's standard claims, and its
 # IHE IUA claims carry the purpose of use.
-[[auth.issuer]]
+[auth.issuer.family]
 issuer = "http://localhost:8180/family"
-kind = "persons"
 audience = ["family-e2e-ferrofed"]
-first_party_clients = ["family-e2e-client"]
 
-[[auth.attributes]]
-issuer = "http://localhost:8180/family"
+[auth.issuer.family.attributes]
 mapping = "iua"
 
 # The gateway's development signing key, run.sh's file secret.

@@ -14,6 +14,13 @@ revision date, and the newest row here for each page carries the same date.
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-05 | [The EHDS EHR system: instructions for use](ehds/instructions-for-use.md) | FerroBRIDGE keeps its state in a PostgreSQL state store every replica shares, which is what to back up with the CDR and remove at decommissioning; FerroEHR's national-identifier key and scanner, which FerroEHR removed, are gone from its settings and maintenance; the links to the FerroEHR and FerroBRIDGE books follow their moved sections. |
+| 2026-12-05 | [The EHDS EHR system: shared responsibility](ehds/shared-responsibility.md) | The links to the FerroEHR book follow its moved sections. |
+| 2026-12-05 | [Annex III 1: a detailed description of the EHR system](ehds/annex-iii-1-description.md) | The links to the FerroEHR book follow its moved sections. |
+| 2026-12-05 | [The EHDS EHR system: readiness](ehds/readiness.md) | The links to the FerroEHR book follow its moved sections. |
+| 2026-12-05 | [The EHDS EHR system: technical documentation](ehds/technical-documentation.md) | The links to the FerroEHR book follow its moved sections. |
+| 2026-12-05 | [How the products fit together](architecture.md) | FerroSYS's row names its performance gate and its post-quantum OpenPGP signatures. |
+| 2026-12-05 | [FerroHEALTH documentation](index.md) | FerroSYS's row names its performance gate and its post-quantum OpenPGP signatures. |
 | 2026-11-28 | [The EHDS EHR system: instructions for use](ehds/instructions-for-use.md) | FerroEHR settings name only keys FerroEHR reads: the legal basis is `[audit.regulatory.legal_basis]` with `lawfulness` and `condition`, and an emergency is an emergency justification of the `ACCESS_POLICY` (`justifications` with `emergency: true`), which replaced `[audit] emergency_purpose_codes` and `[authz.rbac] emergency_access_role` (FerroEHR#6587). |
 | 2026-11-26 | [How the products fit together](architecture.md) | FerroSMART is released and drawn solid; every console is server-rendered; FerroAUDIT, FerroUI and FerroSYS name every product that uses them. |
 | 2026-11-26 | [FerroHEALTH documentation](index.md) | FerroSMART joins the products, which are six, and FerroTASK is the one planned product. |

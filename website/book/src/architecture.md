@@ -1,6 +1,6 @@
 # How the products fit together
 
-Revised 2026-11-26.
+Revised 2026-12-05.
 
 The FerroHEALTH family is six products, each its own server, image and
 repository, and each reaches the others only over a published protocol. No
@@ -116,7 +116,7 @@ outside the instance with no edges.
 |---|---|---|---|
 | [FerroAUDIT](https://github.com/FerroHEALTH/FerroAUDIT) | `ihe-atna`, `ehds-logging` | The whole audit trail: the IHE ATNA Record Audit Event (ITI-20) and the Basic Audit Log Patterns (BALP), with sending, the store-and-forward spool ITI-20 asks of a sender, forwarding and retrieving; and the record of each access to electronic health data that Regulation (EU) 2025/327 asks of an EHR system | FerroEHR, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART |
 | [FerroUI](https://github.com/FerroHEALTH/FerroUI) | `ferrohealth-ui` | The one source for the user interface of every operator console: the components, the stylesheet with a theme per product, and the design. Every console built on it is server-rendered, and every action keeps a plain link or form behind it, as [its console guide](https://github.com/FerroHEALTH/FerroUI/blob/main/docs/consoles.md) describes | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART |
-| [FerroSYS](https://github.com/FerroHEALTH/FerroSYS) | `ferrohealth-*` crates, listed in its README | The system plumbing every product shares: secrets and redaction, configuration, logging and OpenTelemetry, health, the HTTP stack and its drain, and the usage report. It is a set of crates like FerroAUDIT, never a control plane or a central service. Every crate is published on crates.io on its own release line, and [the FerroSYS releases](https://github.com/FerroHEALTH/FerroSYS/releases) name the current version of each. | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART |
+| [FerroSYS](https://github.com/FerroHEALTH/FerroSYS) | `ferrohealth-*` crates, listed in its README | The system plumbing every product shares: secrets and redaction, configuration, logging and OpenTelemetry, health, the HTTP stack and its drain, the usage report, the performance gate and post-quantum OpenPGP signatures. It is a set of crates like FerroAUDIT, never a control plane or a central service. Every crate is published on crates.io on its own release line, and [the FerroSYS releases](https://github.com/FerroHEALTH/FerroSYS/releases) name the current version of each. | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART |
 
 The protocol clients and models stay with the product that owns the
 protocol, and every other product uses them from there:

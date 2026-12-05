@@ -40,6 +40,9 @@ readonly EHR_B=bbbbbbbb-bbbb-4bbb-8bbb-0000000e2e01
 # The ehr_id domains of the two nodes at FerroPIX.
 readonly DOMAIN_A=urn:oid:2.999.10
 readonly DOMAIN_B=urn:oid:2.999.20
+# FerroBRIDGE's pseudonym domain at FerroPIX, the namespace of node A's EHR
+# subject.
+readonly PSEUDONYMS=urn:oid:2.999.30
 
 readonly FINDINGS=http://example.org/fhir/CodeSystem/family-e2e-finding
 readonly FINDINGS_VS=http://example.org/fhir/ValueSet/family-e2e-findings
@@ -210,6 +213,15 @@ pix_password="$(openssl rand -hex 16)"
 printf '%s' "$pix_password" >"$WORK/secrets/ferropix-db-password"
 printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix' "$pix_password" \
   >"$WORK/secrets/ferropix-db-url"
+# FerroBRIDGE's state store on the compose network, without TLS, and its
+# development sealing and lookup keys.
+bridge_password="$(openssl rand -hex 16)"
+printf '%s' "$bridge_password" >"$WORK/secrets/ferrobridge-state-password"
+printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=disable' \
+  "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
+openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
+openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"
+printf 'family-e2e' >"$WORK/secrets/ferrobridge-pix-client-secret"
 chmod 644 "$WORK"/secrets/*
 
 trap cleanup EXIT
@@ -269,10 +281,73 @@ for root in "${NODE_A%/ferroehr/*}" "${NODE_B%/ferroehr/*}"; do
   [[ "$status" == 201 || "$status" == 409 ]] || fail FerroEHR "$root POST /scim/v2/Users" "answered $status"
 done
 
+# FerroPIX: both sites feed the patient, and the cross-reference links them.
+for site in "a $DOMAIN_A $EHR_A" "b $DOMAIN_B $EHR_B"; do
+  read -r name domain ehr <<<"$site"
+  source_token="$(token "family-e2e-source-$name" "system/Patient.cud")"
+  step FerroPIX "PUT /fhir/Patient?identifier=$domain|<ehr_id> (ITI-104, site $name)"
+  jq -n --arg d "$domain" --arg e "$ehr" --arg ns "$PATIENT_SYSTEM" --arg id "$PATIENT_VALUE" '{
+    resourceType: "Patient",
+    identifier: [{system: $d, value: $e}, {system: $ns, value: $id}],
+    name: [{family: "Lane", given: ["Family"]}], gender: "unknown", birthDate: "1970-01-01"}' \
+    >"$WORK/patient.json"
+  # The conditional update names the patient in the query and sends the
+  # resource as the body, so the identifier is encoded into the URL itself.
+  identifier="$(jq -rn --arg v "$domain|$ehr" '$v | @uri')"
+  status="$(call PUT "$PIX/Patient?identifier=$identifier" \
+    -H "Authorization: Bearer $source_token" -H 'Content-Type: application/fhir+json' \
+    -H 'Accept: application/fhir+json' --data-binary "@$WORK/patient.json")"
+  [[ "$status" == 201 || "$status" == 200 ]] ||
+    fail FerroPIX "PUT /fhir/Patient (ITI-104, site $name)" "answered $status"
+done
+
+consumer_token="$(token family-e2e-client "system/Patient.rs")"
+step FerroPIX "POST /fhir/Patient/\$ihe-pix (ITI-83)"
+jq -n --arg src "$PATIENT_SYSTEM|$PATIENT_VALUE" --arg a "$DOMAIN_A" --arg b "$DOMAIN_B" '{
+  resourceType: "Parameters", parameter: [
+    {name: "sourceIdentifier", valueString: $src},
+    {name: "targetSystem", valueString: $a}, {name: "targetSystem", valueString: $b}]}' \
+  >"$WORK/pix.json"
+status="$(call POST "$PIX/Patient/\$ihe-pix" -H "Authorization: Bearer $consumer_token" \
+  -H 'Content-Type: application/fhir+json' -H 'Accept: application/fhir+json' \
+  --data-binary "@$WORK/pix.json")"
+expect FerroPIX "POST /fhir/Patient/\$ihe-pix" 200 "$status"
+A="$EHR_A" B="$EHR_B" holds FerroPIX "POST /fhir/Patient/\$ihe-pix" \
+  '[.parameter[] | select(.name == "targetIdentifier") | .valueIdentifier.value] | sort == ([env.A, env.B] | sort)' \
+  "the cross-reference does not name both nodes' ehr_ids"
+
+step FerroPIX "GET /fhir/Patient?identifier= (ITI-78)"
+status="$(call GET "$PIX/Patient" -G --data-urlencode "identifier=$PATIENT_SYSTEM|$PATIENT_VALUE" \
+  -H "Authorization: Bearer $consumer_token" -H 'Accept: application/fhir+json')"
+expect FerroPIX "GET /fhir/Patient (ITI-78)" 200 "$status"
+holds FerroPIX "GET /fhir/Patient (ITI-78)" \
+  '[.entry[]? | select(.resource.resourceType == "Patient")] | length == 1' \
+  "the search does not find exactly one person for the patient"
+
+# FerroBRIDGE names every EHR subject by the patient's pseudonym, which its
+# client mints at FerroPIX on the first ITI-83 question; the lane asks as that
+# client, so node A's EHR carries the pseudonym the facade will look for.
+bridge_pix_token="$(token family-e2e-ferrobridge "system/Patient.rs")"
+step FerroPIX "POST /fhir/Patient/\$ihe-pix (ITI-83, FerroBRIDGE's pseudonym)"
+jq -n --arg src "$PATIENT_SYSTEM|$PATIENT_VALUE" --arg p "$PSEUDONYMS" '{
+  resourceType: "Parameters", parameter: [
+    {name: "sourceIdentifier", valueString: $src}, {name: "targetSystem", valueString: $p}]}' \
+  >"$WORK/pix.json"
+status="$(call POST "$PIX/Patient/\$ihe-pix" -H "Authorization: Bearer $bridge_pix_token" \
+  -H 'Content-Type: application/fhir+json' -H 'Accept: application/fhir+json' \
+  --data-binary "@$WORK/pix.json")"
+expect FerroPIX "POST /fhir/Patient/\$ihe-pix (pseudonym)" 200 "$status"
+pseudonym="$(P="$PSEUDONYMS" jq -er '[.parameter[] | select(.name == "targetIdentifier")
+  | .valueIdentifier | select(.system == env.P) | .value] | if length == 1 then .[0] else error end' \
+  "$WORK/answer" 2>/dev/null)" ||
+  fail FerroPIX "POST /fhir/Patient/\$ihe-pix (pseudonym)" "the answer does not carry one pseudonym in $PSEUDONYMS"
+
 # The two FerroEHR nodes: the templates, the patient's EHR at each, and one
 # composition committed directly at each.
-for node in "A $NODE_A $EHR_A" "B $NODE_B $EHR_B"; do
-  read -r name root ehr <<<"$node"
+# Node A's EHR is FerroBRIDGE's, under the pseudonym; node B's names the
+# patient's identifier, as a node outside the bridge may.
+for node in "A $NODE_A $EHR_A $PSEUDONYMS $pseudonym" "B $NODE_B $EHR_B $PATIENT_SYSTEM $PATIENT_VALUE"; do
+  read -r name root ehr subject_ns subject_id <<<"$node"
   templates=(minimal_evaluation.opt)
   [[ "$name" == A ]] && templates+=(diagnose.opt)
   for template in "${templates[@]}"; do
@@ -284,7 +359,7 @@ for node in "A $NODE_A $EHR_A" "B $NODE_B $EHR_B"; do
   done
 
   step FerroEHR "node $name: PUT /ehr/$ehr"
-  jq -n --arg id "$PATIENT_VALUE" --arg ns "$PATIENT_SYSTEM" '{
+  jq -n --arg id "$subject_id" --arg ns "$subject_ns" '{
     _type: "EHR_STATUS", archetype_node_id: "openEHR-EHR-EHR_STATUS.generic.v1",
     name: {_type: "DV_TEXT", value: "EHR Status"},
     archetype_details: {_type: "ARCHETYPED", rm_version: "1.1.0",
@@ -351,49 +426,6 @@ step FerroEHR "node B: POST /query/aql (compositions of the patient's EHR)"
 status="$(aql "$NODE_B" "SELECT c/uid/value AS uid FROM EHR e[ehr_id/value='$EHR_B'] CONTAINS COMPOSITION c")"
 expect FerroEHR "node B POST /query/aql" 200 "$status"
 holds FerroEHR "node B POST /query/aql" '.rows | length == 1' "node B does not hold one composition for the patient"
-
-# FerroPIX: both sites feed the patient, and the cross-reference links them.
-for site in "a $DOMAIN_A $EHR_A" "b $DOMAIN_B $EHR_B"; do
-  read -r name domain ehr <<<"$site"
-  source_token="$(token "family-e2e-source-$name" "system/Patient.cud")"
-  step FerroPIX "PUT /fhir/Patient?identifier=$domain|<ehr_id> (ITI-104, site $name)"
-  jq -n --arg d "$domain" --arg e "$ehr" --arg ns "$PATIENT_SYSTEM" --arg id "$PATIENT_VALUE" '{
-    resourceType: "Patient",
-    identifier: [{system: $d, value: $e}, {system: $ns, value: $id}],
-    name: [{family: "Lane", given: ["Family"]}], gender: "unknown", birthDate: "1970-01-01"}' \
-    >"$WORK/patient.json"
-  # The conditional update names the patient in the query and sends the
-  # resource as the body, so the identifier is encoded into the URL itself.
-  identifier="$(jq -rn --arg v "$domain|$ehr" '$v | @uri')"
-  status="$(call PUT "$PIX/Patient?identifier=$identifier" \
-    -H "Authorization: Bearer $source_token" -H 'Content-Type: application/fhir+json' \
-    -H 'Accept: application/fhir+json' --data-binary "@$WORK/patient.json")"
-  [[ "$status" == 201 || "$status" == 200 ]] ||
-    fail FerroPIX "PUT /fhir/Patient (ITI-104, site $name)" "answered $status"
-done
-
-consumer_token="$(token family-e2e-client "system/Patient.rs")"
-step FerroPIX "POST /fhir/Patient/\$ihe-pix (ITI-83)"
-jq -n --arg src "$PATIENT_SYSTEM|$PATIENT_VALUE" --arg a "$DOMAIN_A" --arg b "$DOMAIN_B" '{
-  resourceType: "Parameters", parameter: [
-    {name: "sourceIdentifier", valueString: $src},
-    {name: "targetSystem", valueString: $a}, {name: "targetSystem", valueString: $b}]}' \
-  >"$WORK/pix.json"
-status="$(call POST "$PIX/Patient/\$ihe-pix" -H "Authorization: Bearer $consumer_token" \
-  -H 'Content-Type: application/fhir+json' -H 'Accept: application/fhir+json' \
-  --data-binary "@$WORK/pix.json")"
-expect FerroPIX "POST /fhir/Patient/\$ihe-pix" 200 "$status"
-A="$EHR_A" B="$EHR_B" holds FerroPIX "POST /fhir/Patient/\$ihe-pix" \
-  '[.parameter[] | select(.name == "targetIdentifier") | .valueIdentifier.value] | sort == ([env.A, env.B] | sort)' \
-  "the cross-reference does not name both nodes' ehr_ids"
-
-step FerroPIX "GET /fhir/Patient?identifier= (ITI-78)"
-status="$(call GET "$PIX/Patient" -G --data-urlencode "identifier=$PATIENT_SYSTEM|$PATIENT_VALUE" \
-  -H "Authorization: Bearer $consumer_token" -H 'Accept: application/fhir+json')"
-expect FerroPIX "GET /fhir/Patient (ITI-78)" 200 "$status"
-holds FerroPIX "GET /fhir/Patient (ITI-78)" \
-  '[.entry[]? | select(.resource.resourceType == "Patient")] | length == 1' \
-  "the search does not find exactly one person for the patient"
 
 # FerroFED: one query answered from both nodes, each row carrying its node.
 step lane "starting ferrofed"

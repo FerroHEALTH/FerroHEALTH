@@ -24,9 +24,9 @@
 #
 # CREDENTIALS. The FerroEHR nodes run FerroEHR's quickstart Basic user
 # ferroehr / ferroehr, and FerroFED reaches them with it, as the FerroFED
-# quickstart does. FerroBRIDGE reads its CDR password from a file secret that
-# run.sh writes under .work/, which git ignores, beside FerroFED's signing key.
-# Development credentials only.
+# quickstart does. FerroBRIDGE reads its CDR password, its state store URL and
+# its sealing keys from file secrets that run.sh writes under .work/, which git
+# ignores, beside FerroFED's signing key. Development credentials only.
 #
 # USAGE REPORTS. A test lane is not an installation, so every product's report
 # to FerroPULSE is switched off here.
@@ -144,8 +144,10 @@ services:
       # One token callback for the client credentials grant. The SCIM client
       # that provisions the nodes' Basic user is its own subject. A Patient
       # Identity Source is its own subject, as PIXm asks, and so is FerroFED's
-      # PIXm client, a machine to FerroPIX; every other client acts for one
-      # synthetic clinician with the IHE IUA purpose of use FerroFED requires.
+      # PIXm client and FerroBRIDGE's identity source client, machines to
+      # FerroPIX; every other client acts for one
+      # synthetic clinician, named as a Practitioner by `fhirUser`, with the
+      # IHE IUA purpose of use FerroFED requires.
       # The audiences are the three products that check tokens, each an
       # RFC 9068 `at+jwt`. `$$` is a literal `$` to compose.
       JSON_CONFIG: >-
@@ -153,11 +155,12 @@ services:
         {"requestParam":"client_id","match":"family-e2e-scim","typeHeader":"at+jwt",
         "claims":{"sub":"$${clientId}","client_id":"$${clientId}",
         "aud":["ferroehr-scim"],"scope":"$${scope}"}},
-        {"requestParam":"client_id","match":"family-e2e-(source-.*|ferrofed)","typeHeader":"at+jwt",
+        {"requestParam":"client_id","match":"family-e2e-(source-.*|ferrofed|ferrobridge)","typeHeader":"at+jwt",
         "claims":{"sub":"$${clientId}","client_id":"$${clientId}",
         "aud":["http://localhost:8070/fhir"],"scope":"$${scope}"}},
         {"requestParam":"grant_type","match":"client_credentials","typeHeader":"at+jwt",
         "claims":{"sub":"family-e2e-clinician","client_id":"$${clientId}",
+        "fhirUser":"Practitioner/family-e2e-clinician",
         "aud":["family-e2e-ferrofed","http://localhost:8090/fhir","http://localhost:8070/fhir"],
         "scope":"$${scope}",
         "extensions":{"ihe_iua":{"subject_organization_id":"urn:oid:2.999.7",
@@ -168,7 +171,7 @@ services:
 
   ferroterm:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferroterm:0.4.7@sha256:52411e76ea664f9470fda0a7a08202a0ad6f7c39069322f42a754d971cf37a82
+    image: ghcr.io/ferrohealth/ferroterm:0.5.0@sha256:1ccf92801d0b2c9a6b92bb7493110d2f250c3121addd9af0e554975f11dc996d
     restart: unless-stopped
     ports:
       - "127.0.0.1:8083:8080"
@@ -256,7 +259,7 @@ services:
   # facade compiles them at boot against the templates the CDR serves.
   ferrobridge:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrobridge:0.0.27@sha256:55cd3c398a58e9ebb5817fe5a694980c36f23b06258ee808574050b5249d521c
+    image: ghcr.io/ferrohealth/ferrobridge:0.0.32@sha256:f747a68c50559a5daa089a26d90a2422295e9054045ae195c5c362cae2b263a6
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
@@ -266,6 +269,10 @@ services:
         condition: service_healthy
       ferroterm:
         condition: service_healthy
+      ferropix:
+        condition: service_healthy
+      ferrobridge-postgres:
+        condition: service_healthy
     environment:
       FERROBRIDGE_CONFIG: /etc/ferrobridge/config.toml
       FERROBRIDGE__SERVER__LISTEN: 0.0.0.0:8090
@@ -273,6 +280,10 @@ services:
       FERROBRIDGE__USAGE_REPORT__ENABLED: "false"
     secrets:
       - cdr_password
+      - ferrobridge-state-url
+      - ferrobridge-lookup-key
+      - ferrobridge-seal-key
+      - ferrobridge-pix-client-secret
     volumes:
       - type: bind
         source: ./ferrobridge/config.toml
@@ -282,13 +293,35 @@ services:
         source: ./ferrobridge/mappings
         target: /etc/ferrobridge/mappings
         read_only: true
-      # The facade's identity store, owned by the image's user (uid 65532).
-      - ferrobridge-state:/home/nonroot
     read_only: true
+
+  # FerroBRIDGE's state store, which holds the facade's identity map: the
+  # PostgreSQL release the bridge requires, owned by the role it connects as.
+  ferrobridge-postgres:
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ferrobridge
+      POSTGRES_DB: ferrobridge
+      POSTGRES_PASSWORD_FILE: /run/secrets/ferrobridge-state-password
+    secrets:
+      - ferrobridge-state-password
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ferrobridge", "-d", "ferrobridge"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    # The entrypoint starts as root to fix ownership and drops to the postgres
+    # user itself, so this image keeps the capabilities that needs.
+    security_opt:
+      - no-new-privileges:true
 
   ferrofed:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrofed:0.0.20@sha256:4e7dd2a3eb4c69e85078d70dc660e54a2fc2e6a4394e9795ae1dade3aaadf47c
+    image: ghcr.io/ferrohealth/ferrofed:0.0.24@sha256:a347177592276bcfd25706d89c47db339adc514c7fe9d654e95097802bf0f2fc
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
@@ -332,7 +365,7 @@ services:
   # are file secrets run.sh writes under .work/.
   ferropix:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferropix:0.0.39@sha256:b91cff886b9ec1413706630c25e80c08c6bf09a223e1916704a2421f7071a674
+    image: ghcr.io/ferrohealth/ferropix:0.0.58@sha256:fdc57337f191b4c001df90116eae0806c8d04dd870864e569630f9e0077df722
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
@@ -370,7 +403,7 @@ services:
   # `ferropix` role ferropix/10-ferropix-role.sh creates on the first start;
   # the superuser's password is the ferropix-postgres-password secret.
   ferropix-postgres:
-    image: postgres:19.0@sha256:bb6e70add742cd868fb62cb3b2f67d1dd2bdd2b65a521e778420748753687c60
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     restart: unless-stopped
     environment:
       POSTGRES_DB: ferropix
@@ -406,6 +439,19 @@ secrets:
   # FerroEHR's quickstart password, which FerroBRIDGE sends as Basic.
   cdr_password:
     file: ./.work/secrets/cdr_password
+  # FerroBRIDGE's state store: the URL it connects with, the password the
+  # database is created with, and the keys it seals and digests under.
+  ferrobridge-state-url:
+    file: ./.work/secrets/ferrobridge-state-url
+  ferrobridge-state-password:
+    file: ./.work/secrets/ferrobridge-state-password
+  ferrobridge-lookup-key:
+    file: ./.work/secrets/ferrobridge-lookup-key
+  ferrobridge-seal-key:
+    file: ./.work/secrets/ferrobridge-seal-key
+  # FerroBRIDGE's client secret at the lane's issuer, which accepts any.
+  ferrobridge-pix-client-secret:
+    file: ./.work/secrets/ferrobridge-pix-client-secret
   # FerroFED's P-384 signing key, a development key run.sh makes.
   ferrofed_signing_key:
     file: ./.work/secrets/ferrofed-signing-key.pem
@@ -423,5 +469,4 @@ secrets:
     file: ./.work/secrets/ferropix-db-password
 
 volumes:
-  ferrobridge-state:
   ferropix-state:

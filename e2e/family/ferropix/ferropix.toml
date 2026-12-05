@@ -17,16 +17,12 @@ listen = "0.0.0.0:8070"
 url_file = "/run/secrets/ferropix-db-url"
 data_key_file = "/run/secrets/ferropix-data-key"
 
-# The lane's issuer, a `persons` issuer: a Source's token, whose subject is
-# its client, is a machine's; the clinician's token is admitted through the
-# lane's one client.
+# The lane's issuer. FerroPIX reads each caller from the token's standard
+# claims: a Source's token, whose subject is its client, is a machine's, and
+# the clinician's token names its user by `fhirUser`.
 [auth.issuer.family]
 issuer = "http://localhost:8180/family"
-kind = "persons"
 audience = ["http://localhost:8070/fhir"]
-
-[auth.issuer.family.profile]
-first_party_clients = ["family-e2e-client"]
 
 # The Patient Identity Sources the lane's issuer, named by its table, vouches
 # for.
@@ -42,19 +38,30 @@ clients = ["family-e2e-source-a", "family-e2e-source-b", "family-e2e-source-regi
 system = "urn:oid:2.999.10"
 name = "Site A, FerroEHR node A ehr_ids"
 kind = "local"
+identifier_type = "PI"
 source_client_id = "family-e2e-source-a"
 
 [[domain]]
 system = "urn:oid:2.999.20"
 name = "Site B, FerroEHR node B ehr_ids"
 kind = "local"
+identifier_type = "PI"
 source_client_id = "family-e2e-source-b"
 
 [[domain]]
 system = "urn:oid:2.999.1.1"
 name = "Family lane patient identifier"
 kind = "authoritative"
+identifier_type = "NI"
 source_client_id = "family-e2e-source-registry"
+
+# The pseudonyms FerroBRIDGE names every EHR subject by. Its client is the
+# domain's one consumer, so its ITI-83 question mints the patient's
+# pseudonym.
+[[pseudonym_domain]]
+namespace = "urn:oid:2.999.30"
+name = "Family lane FerroBRIDGE pseudonyms"
+consumer_client_id = "family-e2e-ferrobridge"
 
 [usage_report]
 enabled = false

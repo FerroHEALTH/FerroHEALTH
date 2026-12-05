@@ -42,22 +42,19 @@ product_scope = "__ferrofed.operator"
 
 # The demo realm: people sign in through the console, and the seed's
 # demo-seed client acts for a synthetic clinician with the IHE IUA purpose of
-# use. The gateway's own service account reaches the members.
-[[auth.issuer]]
+# use. The realm's client registry decides which clients reach the gateway,
+# through the audience its tokens name.
+[auth.issuer.demo]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
-kind = "persons"
-profile = "keycloak"
 audience = ["ferrofed"]
-first_party_clients = ["ferrofed-console", "demo-seed"]
-app_only = [{ subjects = ["de000000-0000-4000-8000-000000000001"] }]
-# FerroFED 0.0.20 takes no TLS table in [auth]: compose.yaml points
-# SSL_CERT_FILE at the demo CA, which the issuer's metadata is read with.
 
 # What the realm's tokens state about their professional: the IHE IUA
 # extension, which the demo-audiences and ihe-iua-treat scopes write.
-[[auth.attributes]]
-issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
+[auth.issuer.demo.attributes]
 mapping = "iua"
+
+[auth.tls]
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [[trust.issuer]]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -97,7 +94,7 @@ private_key_file = "/run/secrets/ferrofed-signing-key.pem"
 scope = "system/aql-*.cruds system/template-*.cruds system/composition-*.cruds"
 
 [credentials."member-a-query".credentials.oauth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [credentials."member-b-query".credentials.oauth]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -107,7 +104,7 @@ private_key_file = "/run/secrets/ferrofed-signing-key.pem"
 scope = "system/aql-*.cruds system/template-*.cruds system/composition-*.cruds"
 
 [credentials."member-b-query".credentials.oauth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [credentials."member-c-query".credentials.oauth]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -117,7 +114,7 @@ private_key_file = "/run/secrets/ferrofed-signing-key.pem"
 scope = "system/aql-*.cruds system/template-*.cruds system/composition-*.cruds"
 
 [credentials."member-c-query".credentials.oauth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [credentials."member-d-query".credentials.oauth]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -127,7 +124,7 @@ private_key_file = "/run/secrets/ferrofed-signing-key.pem"
 scope = "system/aql-*.cruds system/template-*.cruds system/composition-*.cruds"
 
 [credentials."member-d-query".credentials.oauth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 # FerroPIX, over HTTPS from the demo CA. Each member maps to its ehr_id domain.
 [[pixm.manager]]
@@ -136,7 +133,7 @@ trust_roots_file = "/run/demo-tls/ca.crt"
 url = "https://ferropix:8080/fhir/"
 
 [pixm.manager.endpoint.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [pixm.manager.endpoint.credentials.oauth]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -146,7 +143,7 @@ client_secret_file = "/run/secrets/ferrofed-pix-secret"
 scope = "system/Patient.rs"
 
 [pixm.manager.endpoint.credentials.oauth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [pixm.manager.members]
 "member-a" = "urn:oid:2.999.2.1"
@@ -164,7 +161,7 @@ master = "urn:oid:2.999.1.1"
 url = "https://ferropix:8080/fhir/"
 
 [pdqm.endpoint.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [pdqm.endpoint.credentials.oauth]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
@@ -174,7 +171,7 @@ client_secret_file = "/run/secrets/ferrofed-pix-secret"
 scope = "system/Patient.rs"
 
 [pdqm.endpoint.credentials.oauth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [pdqm.namespaces]
 "urn:oid:2.16.840.1.113883.2.4.6.3" = "urn:oid:2.16.840.1.113883.2.4.6.3"

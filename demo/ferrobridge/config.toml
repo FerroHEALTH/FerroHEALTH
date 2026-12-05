@@ -3,26 +3,24 @@
 #
 # FerroBRIDGE in the demo, mounted read-only at /etc/ferrobridge/config.toml:
 # the FHIR R4 facade over FerroEHR member A, with FerroTERM as its terminology
-# server and Keycloak checking every caller. It runs the family lane's
-# mapping (e2e/family/ferrobridge/mappings). Every key is on
+# server, FerroPIX as the identity source of every EHR subject and Keycloak
+# checking every caller. It runs the family lane's mapping
+# (e2e/family/ferrobridge/mappings). Every key is on
 # <https://ferrobridge.eu/docs/operate/configuration.html>.
 #
-# DEMO CREDENTIALS, NOT FOR PRODUCTION: the Keycloak client secret below.
+# DEMO CREDENTIALS, NOT FOR PRODUCTION: the Keycloak client secrets below and
+# the state store keys up.sh writes.
 
 [cdr.endpoint]
 url = "http://ferroehr-a:8080/ferroehr/rest/openehr/v1"
 
-# FerroBRIDGE commits as a system client of member A, whose
-# [[authz.system_client]] lists the two templates it writes.
-[cdr.endpoint.credentials.oauth]
-issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
-client_id = "ferrobridge-cdr"
-client_auth = "client_secret_post"
-client_secret = "demo-ferrobridge-cdr"
-scope = "system/composition-*.cruds system/template-*.cruds system/aql-*.cruds"
-
-[cdr.endpoint.credentials.oauth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+# FerroBRIDGE commits as member A's Basic user, FerroEHR's quickstart
+# ferroehr / ferroehr, as the family lane does: under a client credentials
+# grant the facade names no identified composer, which member A refuses for a
+# relayed act (FerroHEALTH/FerroBRIDGE#2661).
+[cdr.endpoint.credentials]
+user = "ferroehr"
+password = "ferroehr"
 
 # FerroTERM's R4 base, over HTTPS from the demo CA. Its read surface takes no
 # credential.
@@ -33,21 +31,59 @@ wire_version = "r4"
 url = "https://ferroterm:8080/r4"
 
 [terminology.endpoint.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [mappings]
 directory = "/etc/ferrobridge/mappings"
 
-# Member A's EHRs name their patients by FerroPIX pseudonym, so a resource
-# names its subject in member A's clinical domain, urn:oid:2.999.7.1.
+# The bridge's own state, the facade's identity map among it, in its
+# PostgreSQL database on the compose network.
+[state]
+url_file = "/run/secrets/ferrobridge-state-url"
+
+[state.seal]
+lookup_key_file = "/run/secrets/ferrobridge-lookup-key"
+
+[[state.seal.keys]]
+id = "demo"
+key_file = "/run/secrets/ferrobridge-seal-key"
+
+# Member A's EHRs name their patients by the pseudonym FerroPIX mints in
+# member A's clinical domain, urn:oid:2.999.7.1, whose one consumer is member
+# A's client: the bridge asks FerroPIX with that client for member A. A
+# resource names its subject by the demo patient identifier, the BSN or
+# hospital A's number.
+[identity_source]
+endpoint.url = "https://ferropix:8080/fhir"
+pseudonym_domain = "urn:oid:2.999.7.1"
+source_domains = ["urn:oid:2.999.1.1", "urn:oid:2.16.840.1.113883.2.4.6.3", "urn:oid:2.999.3.1"]
+
+[identity_source.endpoint.tls]
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
+
+[identity_source.endpoint.credentials.oauth]
+issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
+client_id = "ferroehr-a"
+client_auth = "client_secret_post"
+client_secret = "demo-ferroehr-a"
+scope = "system/Patient.rs"
+
+[identity_source.endpoint.credentials.oauth.tls]
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
+
 [facade]
 enabled = true
 base_url = "http://localhost:8090/fhir"
 ehr_policy = "existing"
-identity_store = "/home/nonroot/identity.redb"
 composition_language = "en"
 composition_territory = "NL"
 system_id = "ferrobridge.ferrohealth-demo.local"
+
+# Member A, the academic hospital, holds the records behind the facade.
+[facade.custodian]
+name = "Member A, academic hospital"
+identifier_system = "urn:oid:2.999.4"
+identifier_value = "member-a"
 
 [operations]
 enabled = true
@@ -58,18 +94,14 @@ composition_territory = "NL"
 enabled = true
 
 # The demo realm: people sign in through the console, and the seed's
-# demo-seed-fhir service account writes as itself. Keycloak names a service
-# account by its user id, which the realm import fixes.
-[[auth.issuer]]
+# demo-seed-fhir service account writes as itself. The realm's client
+# registry decides which clients reach the facade, through the audience its
+# tokens name, the facade's base_url.
+[auth.issuer.demo]
 issuer = "https://keycloak.localhost:8443/realms/ferrohealth-demo"
-kind = "persons"
-profile = "keycloak"
-audience = ["http://localhost:8090/fhir"]
-first_party_clients = ["ferrobridge-console"]
-app_only = [{ subjects = ["de000000-0000-4000-8000-00000000000d"] }]
 
 [auth.tls]
-trust_roots_file = "/run/demo-tls/ca.crt"
+trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 
 [usage_report]
 enabled = false

@@ -554,7 +554,8 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3002/*"
+        "post.logout.redirect.uris": "http://localhost:3002/*",
+        "access.token.header.type.rfc9068": "true"
       },
       "redirectUris": [
         "http://localhost:3002/*"
@@ -603,7 +604,8 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3003/*"
+        "post.logout.redirect.uris": "http://localhost:3003/*",
+        "access.token.header.type.rfc9068": "true"
       },
       "redirectUris": [
         "http://localhost:3003/*"
@@ -650,7 +652,8 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3004/*"
+        "post.logout.redirect.uris": "http://localhost:3004/*",
+        "access.token.header.type.rfc9068": "true"
       },
       "redirectUris": [
         "http://localhost:3004/*"
@@ -697,7 +700,8 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3005/*"
+        "post.logout.redirect.uris": "http://localhost:3005/*",
+        "access.token.header.type.rfc9068": "true"
       },
       "redirectUris": [
         "http://localhost:3005/*"
@@ -760,7 +764,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.rs"
@@ -779,39 +782,14 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
-        }
-      ],
-      "attributes": {}
-    },
-    {
-      "clientId": "ferrobridge-cdr",
-      "name": "ferrobridge-cdr",
-      "enabled": true,
-      "protocol": "openid-connect",
-      "publicClient": false,
-      "clientAuthenticatorType": "client-secret",
-      "secret": "demo-ferrobridge-cdr",
-      "standardFlowEnabled": false,
-      "directAccessGrantsEnabled": false,
-      "serviceAccountsEnabled": true,
-      "fullScopeAllowed": true,
-      "defaultClientScopes": [
-        "basic",
-        "roles",
-        "demo-audiences",
-        "system/composition-*.cruds",
-        "system/template-*.cruds",
-        "system/aql-*.cruds"
-      ],
-      "optionalClientScopes": [],
-      "protocolMappers": [
+        },
         {
-          "name": "client_id",
+          "name": "sub",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-hardcoded-claim-mapper",
           "config": {
-            "claim.name": "client_id",
-            "claim.value": "ferrobridge-cdr",
+            "claim.name": "sub",
+            "claim.value": "ferrofed-pix",
             "jsonType.label": "String",
             "access.token.claim": "true",
             "id.token.claim": "false",
@@ -819,7 +797,9 @@
           }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "ferroehr-a",
@@ -834,7 +814,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.rs"
@@ -853,9 +832,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "ferroehr-a",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "ferroehr-b",
@@ -870,7 +864,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.rs"
@@ -889,9 +882,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "ferroehr-b",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "ferroehr-c",
@@ -906,7 +914,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.rs"
@@ -925,9 +932,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "ferroehr-c",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "ferroehr-d",
@@ -942,7 +964,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.rs"
@@ -961,9 +982,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "ferroehr-d",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "hospital-a",
@@ -978,7 +1014,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.cud"
@@ -997,9 +1032,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "hospital-a",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "hospital-b",
@@ -1014,7 +1064,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.cud"
@@ -1033,9 +1082,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "hospital-b",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "hospital-c",
@@ -1050,7 +1114,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.cud"
@@ -1069,9 +1132,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "hospital-c",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "hospital-d",
@@ -1086,7 +1164,6 @@
       "serviceAccountsEnabled": true,
       "fullScopeAllowed": true,
       "defaultClientScopes": [
-        "basic",
         "roles",
         "demo-audiences",
         "system/Patient.cud"
@@ -1105,9 +1182,24 @@
             "id.token.claim": "false",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": {
+            "claim.name": "sub",
+            "claim.value": "hospital-d",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "demo-seed",
@@ -1147,7 +1239,9 @@
           }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "demo-seed-fhir",
@@ -1183,7 +1277,9 @@
           }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     },
     {
       "clientId": "demo-steward",
@@ -1220,7 +1316,9 @@
           }
         }
       ],
-      "attributes": {}
+      "attributes": {
+        "access.token.header.type.rfc9068": "true"
+      }
     }
   ],
   "users": [
@@ -1303,15 +1401,6 @@
       "username": "service-account-ferrofed-pix",
       "enabled": true,
       "serviceAccountClientId": "ferrofed-pix",
-      "realmRoles": [
-        "USER"
-      ]
-    },
-    {
-      "id": "de000000-0000-4000-8000-000000000003",
-      "username": "service-account-ferrobridge-cdr",
-      "enabled": true,
-      "serviceAccountClientId": "ferrobridge-cdr",
       "realmRoles": [
         "USER"
       ]

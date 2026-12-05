@@ -11,11 +11,11 @@
 # mostly a copy, and three things are rendered:
 #
 #   * every figure a product moves, by scripts/site/render-releases.sh: the
-#     latest release tag (the status table, the card badges, the image tag in
-#     the quick start), the day it was published, and the day of the last push,
-#     each read from that product's repository through the GitHub API. The
-#     committed HTML carries real values as its fallback, so an assembly on a
-#     laptop without a token still produces a page whose commands run; it is
+#     latest release tag (the status table and the card badges), the day it
+#     was published, and the day of the last push, each read from that
+#     product's repository through the GitHub API. The committed HTML carries
+#     real values as its fallback, so an assembly on a laptop without a token
+#     still produces a true page; it is
 #     just as stale as the checkout, and refresh.yml keeps the checkout fresh.
 #   * sitemap.xml's lastmod, from the commit being deployed, and one entry
 #     per page of the book.

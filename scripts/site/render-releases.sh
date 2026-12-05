@@ -11,8 +11,6 @@
 # carries it is replaced:
 #
 #   data-rel="<product>"        the latest release tag as published (v1.2.3)
-#   data-rel-plain="<product>"  the same tag without its leading v, for an
-#                               image reference
 #   data-rel-date="<product>"   the day that release was published, ISO 8601
 #   data-pushed="<product>"     the day of the last push to the repository
 #   data-repo="<product>"       whether the repository exists: "no repository
@@ -34,8 +32,7 @@
 # the committed fallbacks (.github/workflows/refresh.yml). A 404 is an answer.
 # A repository the API cannot see (none yet, or private) renders as none, which
 # is what a planned product's card shows; a repository with no release keeps
-# its release fallback, because the image tag in the quick start has to stay a
-# tag that runs. An API that gives no answer at all leaves every marker as the
+# its release fallback, because a release is never unset once shown. An API that gives no answer at all leaves every marker as the
 # file has it: the committed values are real, so the page stays true and only
 # as stale as the checkout.
 
@@ -137,7 +134,6 @@ for product in "${PRODUCTS[@]}" "${LIBRARIES[@]}"; do
       fi
       answered=$((answered + 1))
       fill data-rel "$product" "$tag"
-      fill data-rel-plain "$product" "${tag#v}"
       fill data-rel-date "$product" "$date"
       echo "render-releases: $product $tag, published $date"
       ;;

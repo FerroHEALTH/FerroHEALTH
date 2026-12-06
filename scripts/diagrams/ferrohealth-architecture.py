@@ -218,6 +218,7 @@ BOXES = [
             "Shared crates like the others, never a control plane or a central service."),
 ]
 
+ITS_REST_AQL = "ITS-REST, AQL"
 EDGES = [
     Edge("clinicians", "forms", [(136, 204), (206, 204)]),
     Edge("forms", "term", [(286, 160), (286, 88)], "$expand", (278, 130, "end"),
@@ -243,7 +244,7 @@ EDGES = [
     Edge("bridge", "omop", [(866, 226), (980, 226), (980, 252), (1000, 252)], "SQL rows",
          (938, 214, "middle"),
          why="OMOP is a database schema, so this edge names no wire specification."),
-    Edge("fed", "ehr", [(698, 460), (650, 460), (650, 236), (612, 236)], "ITS-REST, AQL",
+    Edge("fed", "ehr", [(698, 460), (650, 460), (650, 236), (612, 236)], ITS_REST_AQL,
          (658, 412, "start"),
          why="The gateway queries the local record like any client, below the bridge's\n"
              "own read of it and into the CDR's right side, so the two never meet."),
@@ -253,16 +254,16 @@ EDGES = [
              "index mints. It implements no IHE profile and runs no identity of its own."),
     Edge("fed", "pix", [(698, 504), (620, 504)], "PIXm", (655, 495, "middle"),
          why="Where is the record: the gateway asks the index before it fans out."),
-    Edge("task", "ehr", [(320, 440), (320, 380), (500, 380), (500, 248)], "ITS-REST, AQL",
+    Edge("task", "ehr", [(320, 440), (320, 380), (500, 380), (500, 248)], ITS_REST_AQL,
          (410, 369, "middle"), planned=True,
          why="A task plan and a guideline read the record and commit back to it, over\n"
              "the same API any client uses. The line climbs from the services' row into\n"
              "the CDR's lower edge, left of the index's lookup and clear of every other line."),
-    Edge("fed", "others", [(866, 484), (1000, 484)], "ITS-REST, AQL", (946, 473, "middle"),
+    Edge("fed", "others", [(866, 484), (1000, 484)], ITS_REST_AQL, (946, 473, "middle"),
          why="A remote CDR is a node like the local one: the gateway sends it standard\n"
              "AQL scoped to that node's own EHR id and merges what comes back, with the\n"
              "node named in the result."),
-    Edge("apps", "fed", [(72, 320), (72, 562), (782, 562), (782, 528)], "ITS-REST, AQL",
+    Edge("apps", "fed", [(72, 320), (72, 562), (782, 562), (782, 528)], ITS_REST_AQL,
          (600, 551, "middle"), around=True,
          why="The application tier: a client sends the gateway an ordinary AQL query and\n"
              "never learns it was federated. The line runs under the lower row, the one\n"
@@ -336,10 +337,8 @@ def box_labels(b):
     return out
 
 
-def check(boxes, edges):
-    by_key = {b.key: b for b in boxes}
+def check_boxes(boxes, edges):
     problems = []
-
     for i, a in enumerate(boxes):
         for b in boxes[i + 1:]:
             if rect_overlap(box_rect(a), box_rect(b), pad=8):
@@ -349,6 +348,7 @@ def check(boxes, edges):
 
     fx, fy, fw, fh = FRAME
     frame = (fx, fy, fx + fw, fy + fh)
+    lx, ly, lw, lh = LIB_FRAME
     for b in boxes:
         r = box_rect(b)
         inside = r[0] >= frame[0] and r[1] >= frame[1] and r[2] <= frame[2] and r[3] <= frame[3]
@@ -357,7 +357,6 @@ def check(boxes, edges):
             problems.append(f"box {b.key} is not wholly inside the frame")
         if b.key not in INSIDE and not outside:
             problems.append(f"box {b.key} is not wholly outside the frame")
-        lx, ly, lw, lh = LIB_FRAME
         in_band = r[0] >= lx and r[1] >= ly and r[2] <= lx + lw and r[3] <= ly + lh
         if (b.key in LIBRARIES) != in_band:
             problems.append(f"box {b.key} is {'outside' if b.key in LIBRARIES else 'inside'} the library band")
@@ -365,95 +364,140 @@ def check(boxes, edges):
             problems.append(f"library {b.key} carries a product hue or a planned outline")
     if any(e.src in LIBRARIES or e.dst in LIBRARIES for e in edges):
         problems.append("an edge reaches a library, which nothing calls over the network")
-    if rect_overlap(frame, (LIB_FRAME[0], LIB_FRAME[1], LIB_FRAME[0] + LIB_FRAME[2], LIB_FRAME[1] + LIB_FRAME[3]), pad=8):
+    if rect_overlap(frame, (lx, ly, lx + lw, ly + lh), pad=8):
         problems.append("the library band touches the instance frame")
 
+    by_key = {b.key: b for b in boxes}
     for lab in (l for b in boxes for l in box_labels(b)):
         b = by_key[lab.owner]
         x0, y0, x1, y1 = lab.bbox()
         if x0 < b.x + 4 or x1 > b.right - 4 or y0 < b.y or y1 > b.bottom:
             problems.append(f"text '{lab.text}' does not fit box {lab.owner}")
+    return problems
 
-    by_pair = {(e.src, e.dst): e for e in edges}
 
-    def on_segment(pt, p, q):
-        return min(p[0], q[0]) <= pt[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= pt[1] <= max(p[1], q[1])
+def on_segment(pt, p, q):
+    return min(p[0], q[0]) <= pt[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= pt[1] <= max(p[1], q[1])
 
-    segments = []
-    for e in edges:
-        pts = e.points
-        if e.branch_of:
-            trunk = by_pair[e.branch_of]
-            if not any(on_segment(pts[0], p, q) for p, q in zip(trunk.points, trunk.points[1:])):
-                problems.append(f"edge {e.src}->{e.dst} forks off nothing")
-        elif not on_perimeter(pts[0], by_key[e.src]):
-            problems.append(f"edge {e.src}->{e.dst} starts off {e.src}")
-        if not on_perimeter(pts[-1], by_key[e.dst]):
-            problems.append(f"edge {e.src}->{e.dst} ends off {e.dst}")
-        for k in range(len(pts) - 1):
-            p, q = pts[k], pts[k + 1]
-            if p == q:
-                problems.append(f"edge {e.src}->{e.dst} has a zero-length segment")
-            segments.append((e, p, q))
-            for b in boxes:
-                if seg_hits_rect(p, q, box_rect(b)):
-                    problems.append(f"edge {e.src}->{e.dst} passes through {b.key}")
-        # No waypoint doubles back: each axis moves in one direction only,
-        # unless the edge says it goes around something on purpose.
-        xs = [p[0] for p in pts]
-        ys = [p[1] for p in pts]
-        for series, axis in ((xs, "x"), (ys, "y")):
+
+def check_ends(e, by_key, by_pair):
+    pts = e.points
+    problems = []
+    if e.branch_of:
+        trunk = by_pair[e.branch_of]
+        if not any(on_segment(pts[0], p, q) for p, q in zip(trunk.points, trunk.points[1:])):
+            problems.append(f"edge {e.src}->{e.dst} forks off nothing")
+    elif not on_perimeter(pts[0], by_key[e.src]):
+        problems.append(f"edge {e.src}->{e.dst} starts off {e.src}")
+    if not on_perimeter(pts[-1], by_key[e.dst]):
+        problems.append(f"edge {e.src}->{e.dst} ends off {e.dst}")
+    return problems
+
+
+def check_course(e, boxes):
+    pts = e.points
+    problems = []
+    for p, q in zip(pts, pts[1:]):
+        if p == q:
+            problems.append(f"edge {e.src}->{e.dst} has a zero-length segment")
+        problems += [f"edge {e.src}->{e.dst} passes through {b.key}"
+                     for b in boxes if seg_hits_rect(p, q, box_rect(b))]
+    # No waypoint doubles back: each axis moves in one direction only,
+    # unless the edge says it goes around something on purpose.
+    if not e.around:
+        for axis in (0, 1):
+            series = [p[axis] for p in pts]
             steps = [b - a for a, b in zip(series, series[1:]) if b != a]
-            if not e.around and any(s > 0 for s in steps) and any(s < 0 for s in steps):
-                problems.append(f"edge {e.src}->{e.dst} doubles back along {axis}")
+            if any(s > 0 for s in steps) and any(s < 0 for s in steps):
+                problems.append(f"edge {e.src}->{e.dst} doubles back along {'xy'[axis]}")
+    return problems
 
+
+def check_edges(boxes, edges):
+    by_key = {b.key: b for b in boxes}
+    by_pair = {(e.src, e.dst): e for e in edges}
+    problems = []
+    for e in edges:
+        problems += check_ends(e, by_key, by_pair)
+        problems += check_course(e, boxes)
+    return problems
+
+
+def edge_segments(edges):
+    return [(e, p, q) for e in edges for p, q in zip(e.points, e.points[1:])]
+
+
+def related(ea, eb):
+    return ea is eb or (ea.src, ea.dst) == eb.branch_of or (eb.src, eb.dst) == ea.branch_of
+
+
+def take_hop(ea, pa, qa, eb, pb, qb, hops_used):
+    # A crossing is allowed where the horizontal line declares a hop at
+    # the vertical line's x, and each hop covers exactly one crossing.
+    for horiz, hp, hq, vp in ((ea, pa, qa, pb), (eb, pb, qb, pa)):
+        if hp[1] == hq[1] and vp[0] in horiz.hops and (id(horiz), vp[0]) not in hops_used:
+            hops_used.add((id(horiz), vp[0]))
+            return True
+    return False
+
+
+def check_crossings(edges):
+    segments = edge_segments(edges)
+    problems = []
     hops_used = set()
     for i, (ea, pa, qa) in enumerate(segments):
         for eb, pb, qb in segments[i + 1:]:
-            if ea is eb or (ea.src, ea.dst) == eb.branch_of or (eb.src, eb.dst) == ea.branch_of:
+            if related(ea, eb) or not segs_cross((pa, qa), (pb, qb)):
                 continue
-            if not segs_cross((pa, qa), (pb, qb)):
-                continue
-            # A crossing is allowed where the horizontal line declares a hop at
-            # the vertical line's x, and each hop covers exactly one crossing.
-            hopped = False
-            for horiz, hp, hq, vp in ((ea, pa, qa, pb), (eb, pb, qb, pa)):
-                if hp[1] == hq[1] and vp[0] in horiz.hops and (id(horiz), vp[0]) not in hops_used:
-                    hops_used.add((id(horiz), vp[0]))
-                    hopped = True
-                    break
-            if not hopped:
+            if not take_hop(ea, pa, qa, eb, pb, qb, hops_used):
                 problems.append(f"edges {ea.src}->{ea.dst} and {eb.src}->{eb.dst} cross")
-    for e in edges:
-        for x in e.hops:
-            if (id(e), x) not in hops_used:
-                problems.append(f"edge {e.src}->{e.dst} hops at x={x} over nothing")
+    problems += [f"edge {e.src}->{e.dst} hops at x={x} over nothing"
+                 for e in edges for x in e.hops if (id(e), x) not in hops_used]
+    return problems
 
+
+def outline(rect):
+    rx, ry, rw, rh = rect
+    corners = [(rx, ry), (rx + rw, ry), (rx + rw, ry + rh), (rx, ry + rh), (rx, ry)]
+    return list(zip(corners, corners[1:]))
+
+
+def check_label(lab, boxes, segments):
+    r = lab.bbox()
+    margin = (r[0] - 5, r[1] - 5, r[2] + 5, r[3] + 5)
+    problems = [f"label '{lab.text}' is within 8px of box {b.key}"
+                for b in boxes if rect_overlap(r, box_rect(b), pad=8)]
+    problems += [f"label '{lab.text}' touches edge {e.src}->{e.dst}"
+                 for e, p, q in segments if seg_hits_rect(p, q, margin)]
+    # The frame and the library band are lines too, and an edge label that
+    # sits where an edge leaves the frame is the one most likely to land on it.
+    for name, rect in (("the frame", FRAME), ("the library band", LIB_FRAME)):
+        problems += [f"label '{lab.text}' touches the outline of {name}"
+                     for p, q in outline(rect) if seg_hits_rect(p, q, margin)]
+    return problems
+
+
+def check_labels(boxes, edges):
     labels = [Label(e.label_at[0], e.label_at[1], e.label, e.label_at[2], 10.5, mono=True)
               for e in edges if e.label]
-    labels.append(Label(LEGEND[0] + 30, LEGEND[1] + 4, LEGEND[2], "start", 11))
-    labels.append(Label(FRAME[0] + 18, FRAME[1] + 24, FRAME_LABEL, "start", 11))
-    labels.append(Label(LIB_FRAME[0] + 18, LIB_FRAME[1] + 24, LIB_LABEL, "start", 11))
+    labels.extend([
+        Label(LEGEND[0] + 30, LEGEND[1] + 4, LEGEND[2], "start", 11),
+        Label(FRAME[0] + 18, FRAME[1] + 24, FRAME_LABEL, "start", 11),
+        Label(LIB_FRAME[0] + 18, LIB_FRAME[1] + 24, LIB_LABEL, "start", 11),
+    ])
+    segments = edge_segments(edges)
+    problems = []
     for lab in labels:
-        r = lab.bbox()
-        for b in boxes:
-            if rect_overlap(r, box_rect(b), pad=8):
-                problems.append(f"label '{lab.text}' is within 8px of box {b.key}")
-        for e, p, q in segments:
-            if seg_hits_rect(p, q, (r[0] - 5, r[1] - 5, r[2] + 5, r[3] + 5)):
-                problems.append(f"label '{lab.text}' touches edge {e.src}->{e.dst}")
-        # The frame and the library band are lines too, and an edge label that
-        # sits where an edge leaves the frame is the one most likely to land on it.
-        for name, (rx, ry, rw, rh) in (("the frame", FRAME), ("the library band", LIB_FRAME)):
-            corners = [(rx, ry), (rx + rw, ry), (rx + rw, ry + rh), (rx, ry + rh), (rx, ry)]
-            for p, q in zip(corners, corners[1:]):
-                if seg_hits_rect(p, q, (r[0] - 5, r[1] - 5, r[2] + 5, r[3] + 5)):
-                    problems.append(f"label '{lab.text}' touches the outline of {name}")
+        problems += check_label(lab, boxes, segments)
     for i, a in enumerate(labels):
-        for b in labels[i + 1:]:
-            if rect_overlap(a.bbox(), b.bbox(), pad=8):
-                problems.append(f"labels '{a.text}' and '{b.text}' overlap")
+        problems += [f"labels '{a.text}' and '{b.text}' overlap"
+                     for b in labels[i + 1:] if rect_overlap(a.bbox(), b.bbox(), pad=8)]
+    return problems
 
+
+def check(boxes, edges):
+    problems = (check_boxes(boxes, edges) + check_edges(boxes, edges)
+                + check_crossings(edges) + check_labels(boxes, edges))
     if problems:
         sys.exit("ferrohealth-architecture: refusing to draw:\n  " + "\n  ".join(problems))
 
@@ -492,6 +536,28 @@ def fmt(v):
     return f"{v:g}"
 
 
+def path_data(pts, hops):
+    d = f"M{fmt(pts[0][0])} {fmt(pts[0][1])}"
+    for (px, py), (qx, qy) in zip(pts, pts[1:]):
+        if py != qy:
+            d += f" V{fmt(qy)}"
+            continue
+        step = 1 if qx > px else -1
+        for x in sorted((h for h in hops if min(px, qx) < h < max(px, qx)), reverse=step < 0):
+            d += f" H{fmt(x - HOP * step)} A{HOP} {HOP} 0 0 1 {fmt(x + HOP * step)} {fmt(py)}"
+        d += f" H{fmt(qx)}"
+    return d
+
+
+def edge_label(e):
+    x, y, anchor = e.label_at
+    lines = e.label.split("\n")
+    body = e.label if len(lines) == 1 else "".join(
+        f'<tspan x="{fmt(x)}" dy="{0 if i == 0 else LINE}">{t}</tspan>' for i, t in enumerate(lines))
+    return (f'    <text class="edge-label" x="{fmt(x)}" y="{fmt(y)}" text-anchor="{anchor}" '
+            f'font-family="{MONO}" font-size="10.5" fill="{MUTED[0]}">{body}</text>\n')
+
+
 def draw_edge(e):
     pts = list(e.points)
     heads = [head(pts[-1], pts[-2])]
@@ -499,15 +565,7 @@ def draw_edge(e):
     if e.both:
         heads.append(head(pts[0], pts[1]))
         pts[0] = shorten(pts[1], pts[0], HEAD)
-    d = f"M{fmt(pts[0][0])} {fmt(pts[0][1])}"
-    for (px, py), (qx, qy) in zip(pts, pts[1:]):
-        if py != qy:
-            d += f" V{fmt(qy)}"
-            continue
-        step = 1 if qx > px else -1
-        for x in sorted((h for h in e.hops if min(px, qx) < h < max(px, qx)), reverse=step < 0):
-            d += f" H{fmt(x - HOP * step)} A{HOP} {HOP} 0 0 1 {fmt(x + HOP * step)} {fmt(py)}"
-        d += f" H{fmt(qx)}"
+    d = path_data(pts, e.hops)
     dash = ' stroke-dasharray="5 4"' if e.planned else ""
     out = ""
     if e.why:
@@ -516,12 +574,7 @@ def draw_edge(e):
     for hd in heads:
         out += f'    <path class="edge-head" d="{hd}" fill="{MUTED[0]}"/>\n'
     if e.label:
-        x, y, anchor = e.label_at
-        lines = e.label.split("\n")
-        body = e.label if len(lines) == 1 else "".join(
-            f'<tspan x="{fmt(x)}" dy="{0 if i == 0 else LINE}">{t}</tspan>' for i, t in enumerate(lines))
-        out += (f'    <text class="edge-label" x="{fmt(x)}" y="{fmt(y)}" text-anchor="{anchor}" '
-                f'font-family="{MONO}" font-size="10.5" fill="{MUTED[0]}">{body}</text>\n')
+        out += edge_label(e)
     return out
 
 
@@ -530,15 +583,18 @@ def draw_box(b):
     if b.why:
         out += comment(b.why)
     cls = "box" + (f" box-{b.hue}" if b.hue else "") + (" box-paused" if b.paused else "")
-    stroke = PAUSED_STROKE[0] if b.paused else HUES[b.hue][0] if b.hue else BOX_STROKE[0]
+    if b.paused:
+        stroke, fill, tag = PAUSED_STROKE[0], MUTED[0], " tag-paused"
+    elif b.hue:
+        stroke, fill, tag = HUES[b.hue][0], HUES[b.hue][0], f" tag-{b.hue}"
+    else:
+        stroke, fill, tag = BOX_STROKE[0], INK[0], ""
     box_fill = PAUSED_FILL[0] if b.paused else BOX_FILL[0]
     dash = ' stroke-dasharray="6 4"' if b.planned else ""
     out += (f'    <rect class="{cls}" x="{fmt(b.x)}" y="{fmt(b.y)}" width="{fmt(b.w)}" height="{fmt(b.h)}" '
             f'rx="10" fill="{box_fill}" stroke="{stroke}" stroke-width="1.5"{dash}/>\n')
     labels = box_labels(b)
     title, subs = labels[0], labels[1:]
-    tag = " tag-paused" if b.paused else f" tag-{b.hue}" if b.hue else ""
-    fill = MUTED[0] if b.paused else HUES[b.hue][0] if b.hue else INK[0]
     out += (f'    <text class="label{tag}" x="{fmt(title.x)}" y="{fmt(title.y)}" text-anchor="middle" '
             f'font-size="{fmt(b.title_size)}" font-weight="700" fill="{fill}">{b.title}</text>\n')
     for s in subs:

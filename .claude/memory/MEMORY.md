@@ -24,6 +24,7 @@
 - [Worker scratch subfolders](worker-scratch-subfolders.md): scratch files under the worker's own scratchpad subfolder, never the root; check a file is yours before --body-file and re-read the PR body; 2026-10-20
 - [Worker wait loops](worker-wait-loops.md): no self-matching pgrep waits, one wait per output, push a finished branch, stop a process by PID and never pkill; 2026-10-16
 - [Podman load lock](podman-load-lock.md): workers take turns on the shared podman machine through one noclobber lock file, one sweep at a time, and tear down before release; 2026-11-16
+- [Quiet host for perf runs](quiet-host-perf-runs.md): a baseline capacity run of FerroEHR runs with every worker stopped and Podman empty, and perf fixes come only after it; owner 2026-11-17
 - [Workers never idle on the merge queue](workers-never-idle-on-merge-queue.md): start the next independent issue in a fresh worktree while a PR waits in the queue; owner 2026-11-03
 - [Workers own every open PR](workers-own-every-open-pr.md): drive every PR you opened to merge; the orchestrator sweeps every open PR after each merge, red main first; owner 2026-11-01, 2026-11-03
 - [PR backlog discipline](pr-backlog-discipline.md): several open PRs are fine if each merges cleanly; disjoint files, no stacked PRs, every PR tracked to its merge; owner 2026-10-17

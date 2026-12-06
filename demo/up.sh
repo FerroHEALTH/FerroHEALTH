@@ -225,11 +225,14 @@ step "writing the development secrets under .work/secrets"
 [[ -s "$WORK/secrets/ferrofed-signing-key.pem" ]] ||
   openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -pkeyopt ec_param_enc:named_curve \
     -out "$WORK/secrets/ferrofed-signing-key.pem" 2>/dev/null
-# Each member's database URL; 20-member-databases.sh and compose.yaml's
-# ferroehr-postgres create the roles with these demo passwords. Every
-# database URL verifies the server against the CA compose.yaml's db-tls makes.
+# The FerroEHR database's superuser and each member's role get a password
+# generated on every run; 20-member-databases.sh reads each member's from its
+# file. Every database URL verifies the server against the CA compose.yaml's
+# db-tls makes.
+openssl rand -hex 16 | tr -d '\n' >"$WORK/secrets/ferroehr-postgres-password"
 for n in a b c d; do
-  member_password="ferroehr_${n}_demo"
+  member_password="$(openssl rand -hex 16)"
+  printf '%s' "$member_password" >"$WORK/secrets/ferroehr-$n-db-password"
   printf 'postgres://ferroehr_%s:%s@ferroehr-postgres:5432/ferroehr_%s?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
     "$n" "$member_password" "$n" >"$WORK/secrets/ferroehr-$n-db-url"
 done

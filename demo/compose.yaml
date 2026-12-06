@@ -10,9 +10,9 @@
 #
 # DEMO CREDENTIALS, NOT FOR PRODUCTION. The realm's users (demo / demo,
 # steward / steward, auditor / auditor), its client secrets, the Keycloak admin
-# (admin / admin), FerroEHR's Basic user and the database passwords are
-# written in the files of this directory. The development CA and every key
-# are made by up.sh under .work/, which git ignores.
+# (admin / admin) and FerroEHR's Basic user are written in the files of this
+# directory. The database passwords, the development CA and every key are
+# made by up.sh under .work/, which git ignores, the passwords anew per run.
 #
 # THE ISSUER. Keycloak serves https://keycloak.localhost:8443/realms/
 # ferrohealth-demo. The containers reach it through a network alias of that
@@ -300,12 +300,19 @@ services:
     depends_on:
       db-tls:
         condition: service_completed_successfully
+    # Every password is one up.sh generates per run into a file secret:
+    # 20-member-databases.sh sets each member role's from its own.
     environment:
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/ferroehr-postgres-password
       PG_INIT_USER: ferroehr_a
-      PG_INIT_PASSWORD: ferroehr_a_demo
       PG_INIT_DB: ferroehr_a
-      DEMO_MEMBER_DATABASES: ferroehr_b ferroehr_c ferroehr_d
+      DEMO_MEMBER_DATABASES: ferroehr_a ferroehr_b ferroehr_c ferroehr_d
+    secrets:
+      - ferroehr-postgres-password
+      - ferroehr-a-db-password
+      - ferroehr-b-db-password
+      - ferroehr-c-db-password
+      - ferroehr-d-db-password
     volumes:
       - type: bind
         source: ./ferroehr/20-member-databases.sh
@@ -775,6 +782,16 @@ services:
       - *demo-tls
 
 secrets:
+  ferroehr-postgres-password:
+    file: ./.work/secrets/ferroehr-postgres-password
+  ferroehr-a-db-password:
+    file: ./.work/secrets/ferroehr-a-db-password
+  ferroehr-b-db-password:
+    file: ./.work/secrets/ferroehr-b-db-password
+  ferroehr-c-db-password:
+    file: ./.work/secrets/ferroehr-c-db-password
+  ferroehr-d-db-password:
+    file: ./.work/secrets/ferroehr-d-db-password
   ferroehr-a-db-url:
     file: ./.work/secrets/ferroehr-a-db-url
   ferroehr-b-db-url:

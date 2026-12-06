@@ -147,49 +147,53 @@ call() {
 # token CLIENT: a client credentials token from the demo's Keycloak; every demo
 # client's secret is `demo-` and its id, and a `demo-` client's is its id.
 token() {
-  local status secret="demo-$1"
-  [[ "$1" == demo-* ]] && secret="$1"
+  local client="$1" status secret="demo-$1"
+  [[ "$client" == demo-* ]] && secret="$client"
   status="$(call POST "$KC/protocol/openid-connect/token" -d grant_type=client_credentials \
-    -d "client_id=$1" -d "client_secret=$secret")"
-  [[ "$status" == 200 ]] || fail "Keycloak token for $1 answered $status"
+    -d "client_id=$client" -d "client_secret=$secret")"
+  [[ "$status" == 200 ]] || fail "Keycloak token for $client answered $status"
   jq -er .access_token "$WORK/answer"
 }
 
 sha256() {
+  local file="$1"
   if command -v sha256sum >/dev/null; then
-    sha256sum "$1" | cut -c1-64
+    sha256sum "$file" | cut -c1-64
   else
-    shasum -a 256 "$1" | cut -c1-64
+    shasum -a 256 "$file" | cut -c1-64
   fi
 }
 
 # fetch URL FILE SHA256: download once, then hold the file to its digest.
 fetch() {
-  [[ -s "$2" && "$(sha256 "$2")" == "$3" ]] && return 0
-  curl --proto '=https' --proto-redir '=https' -fsSL "$1" -o "$2" || fail "could not fetch $1"
-  [[ "$(sha256 "$2")" == "$3" ]] || fail "$1 does not have its pinned SHA-256"
+  local url="$1" file="$2" digest="$3"
+  [[ -s "$file" && "$(sha256 "$file")" == "$digest" ]] && return 0
+  curl --proto '=https' --proto-redir '=https' -fsSL "$url" -o "$file" || fail "could not fetch $url"
+  [[ "$(sha256 "$file")" == "$digest" ]] || fail "$url does not have its pinned SHA-256"
 }
 
 # index MEMBER: the member's number, a is 1, which numbers its domains and port.
 index() {
-  case "$1" in
+  local member="$1"
+  case "$member" in
     a) echo 1 ;;
     b) echo 2 ;;
     c) echo 3 ;;
     d) echo 4 ;;
-    *) fail "no member $1" ;;
+    *) fail "no member $member" ;;
   esac
 }
 
 # leaf NAME SAN: a server certificate of the demo CA.
 leaf() {
-  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -pkeyopt ec_param_enc:named_curve -out "$TLS/$1.key" 2>/dev/null
-  openssl req -new -key "$TLS/$1.key" -subj "/CN=$1" -out "$TLS/$1.csr" 2>/dev/null
+  local name="$1" san="$2"
+  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -pkeyopt ec_param_enc:named_curve -out "$TLS/$name.key" 2>/dev/null
+  openssl req -new -key "$TLS/$name.key" -subj "/CN=$name" -out "$TLS/$name.csr" 2>/dev/null
   printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=%s\n' \
-    "$2" >"$TLS/$1.ext"
-  openssl x509 -req -in "$TLS/$1.csr" -CA "$TLS/ca.crt" -CAkey "$TLS/ca.key" \
-    -set_serial "0x$(openssl rand -hex 16)" -days 397 -sha256 -extfile "$TLS/$1.ext" -out "$TLS/$1.crt" 2>/dev/null
-  rm -f "$TLS/$1.csr" "$TLS/$1.ext"
+    "$san" >"$TLS/$name.ext"
+  openssl x509 -req -in "$TLS/$name.csr" -CA "$TLS/ca.crt" -CAkey "$TLS/ca.key" \
+    -set_serial "0x$(openssl rand -hex 16)" -days 397 -sha256 -extfile "$TLS/$name.ext" -out "$TLS/$name.crt" 2>/dev/null
+  rm -f "$TLS/$name.csr" "$TLS/$name.ext"
 }
 
 for tool in curl jq openssl git nc; do
@@ -381,31 +385,32 @@ done
 # feed HOSPITAL SYSTEM VALUE PATIENT_JSON: one conditional update as the
 # hospital, the source of SYSTEM.
 feed() {
-  local identifier status
-  identifier="$(jq -rn --arg v "$2|$3" '$v | @uri')"
+  local hospital="$1" system="$2" value="$3" patient="$4" identifier status
+  identifier="$(jq -rn --arg v "$system|$value" '$v | @uri')"
   status="$(call PUT "$PIX/Patient?identifier=$identifier" \
-    -H "Authorization: Bearer ${hospital_token[$(index "$1")]}" -H 'Content-Type: application/fhir+json' \
-    -H 'Accept: application/fhir+json' --data-binary "$4")"
-  [[ "$status" == 200 || "$status" == 201 ]] || fail "FerroPIX feed $2|$3 answered $status"
+    -H "Authorization: Bearer ${hospital_token[$(index "$hospital")]}" -H 'Content-Type: application/fhir+json' \
+    -H 'Accept: application/fhir+json' --data-binary "$patient")"
+  [[ "$status" == 200 || "$status" == 201 ]] || fail "FerroPIX feed $system|$value answered $status"
 }
 
 # pseudonym MEMBER SYSTEM VALUE: the identifier FerroPIX holds for the patient
 # in the member's clinical domain, minted on the first ask.
 pseudonym() {
-  local status ns
-  ns="urn:oid:2.999.7.$(index "$1")"
-  status="$(call GET "$PIX/Patient/\$ihe-pix" -G --data-urlencode "sourceIdentifier=$2|$3" \
-    --data-urlencode "targetSystem=$ns" -H "Authorization: Bearer ${member_token[$(index "$1")]}" \
+  local member="$1" system="$2" value="$3" status ns
+  ns="urn:oid:2.999.7.$(index "$member")"
+  status="$(call GET "$PIX/Patient/\$ihe-pix" -G --data-urlencode "sourceIdentifier=$system|$value" \
+    --data-urlencode "targetSystem=$ns" -H "Authorization: Bearer ${member_token[$(index "$member")]}" \
     -H 'Accept: application/fhir+json')"
-  [[ "$status" == 200 ]] || fail "FerroPIX ITI-83 for $2|$3 at member $1 answered $status"
+  [[ "$status" == 200 ]] || fail "FerroPIX ITI-83 for $system|$value at member $member answered $status"
   NS="$ns" jq -er '[.parameter[] | select(.name == "targetIdentifier") | .valueIdentifier
     | select(.system == env.NS) | .value] | if length == 1 then .[0] else error("not one") end' \
-    "$WORK/answer" || fail "FerroPIX answered no single pseudonym for $2|$3 at member $1"
+    "$WORK/answer" || fail "FerroPIX answered no single pseudonym for $system|$value at member $member"
 }
 
 # ehr_status PSEUDONYM NAMESPACE: the EHR_STATUS FerroEHR's own seed writes.
 ehr_status() {
-  jq -n --arg id "$1" --arg ns "$2" '{
+  local pseudonym="$1" namespace="$2"
+  jq -n --arg id "$pseudonym" --arg ns "$namespace" '{
     _type: "EHR_STATUS", archetype_node_id: "openEHR-EHR-EHR_STATUS.generic.v1",
     archetype_details: {_type: "ARCHETYPED", rm_version: "1.2.0",
       archetype_id: {_type: "ARCHETYPE_ID", value: "openEHR-EHR-EHR_STATUS.generic.v1"}},
@@ -416,7 +421,8 @@ ehr_status() {
 }
 
 member_url() {
-  printf 'http://127.0.0.1:808%d/ferroehr/rest/openehr/v1' "$(index "$1")"
+  local member="$1"
+  printf 'http://127.0.0.1:808%d/ferroehr/rest/openehr/v1' "$(index "$member")"
 }
 
 # FerroBRIDGE's Condition template is already stored, by the definitions

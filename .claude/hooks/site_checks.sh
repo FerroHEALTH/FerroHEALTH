@@ -28,8 +28,8 @@ else
   file_path="$(printf '%s' "$payload" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
 fi
 
-[ -n "${file_path:-}" ] || exit 0
-[ -f "$file_path" ] || exit 0
+[[ -n "${file_path:-}" ]] || exit 0
+[[ -f "$file_path" ]] || exit 0
 
 repo_root="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 
@@ -49,29 +49,32 @@ case "$file_path" in
     }
   fi
   ;;
+*) ;;
 esac
 
 case "$file_path" in
 */website/landing/*.html | */assets/diagrams/*.svg | */website/book/src/*.md)
   guard="$repo_root/scripts/checks/no-typed-version.sh"
-  if [ -x "$guard" ]; then
+  if [[ -x "$guard" ]]; then
     findings="$("$guard" "${file_path#"$repo_root"/}" 2>&1)" || {
       printf '%s\n' "$findings" >&2
       exit 2
     }
   fi
   ;;
+*) ;;
 esac
 
 case "$file_path" in
 *.md | *.html | *.css | *.svg | *.txt | *.sh | *.yml | *.json)
   guard="$repo_root/scripts/checks/writing-style.sh"
-  [ -x "$guard" ] || exit 0
+  [[ -x "$guard" ]] || exit 0
   findings="$("$guard" "$file_path" 2>&1)" || {
     printf '%s\n' "$findings" >&2
     exit 2
   }
   ;;
+*) ;;
 esac
 
 exit 0

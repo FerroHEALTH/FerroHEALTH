@@ -38,6 +38,7 @@ readonly NODE_B=http://127.0.0.1:8082/ferroehr/rest/openehr/v1
 readonly TERM=http://127.0.0.1:8083/r4
 readonly PIX=http://127.0.0.1:8070/fhir
 readonly CDR_USER=ferroehr:ferroehr
+readonly ACCEPT_FHIR='Accept: application/fhir+json'
 
 # The synthetic patient: FerroFED's cross-reference rows name the same values.
 readonly PATIENT_SYSTEM=urn:oid:2.999.1.1
@@ -137,13 +138,15 @@ call() {
 
 # expect PRODUCT CALL WANT GOT: the status the call had to answer.
 expect() {
-  [[ "$4" == "$3" ]] || fail "$1" "$2" "answered $4, expected $3"
+  local product="$1" name="$2" want="$3" got="$4"
+  [[ "$got" == "$want" ]] || fail "$product" "$name" "answered $got, expected $want"
 }
 
 # holds PRODUCT CALL JQ_FILTER WHAT: the answer satisfies the filter. A
 # filter reads the values it compares from the environment (env.WANT).
 holds() {
-  jq -e "$3" "$WORK/answer" >/dev/null 2>&1 || fail "$1" "$2" "$4"
+  local product="$1" name="$2" filter="$3" what="$4"
+  jq -e "$filter" "$WORK/answer" >/dev/null 2>&1 || fail "$product" "$name" "$what"
 }
 
 # wait_for PRODUCT CALL URL SECONDS: polls until the URL answers 200.
@@ -159,26 +162,28 @@ wait_for() {
 
 # token CLIENT SCOPE: an access token from the lane's issuer.
 token() {
-  local status
+  local client="$1" scope="$2" status
   status="$(call POST "$ISSUER/token" -d grant_type=client_credentials \
-    -d "client_id=$1" -d client_secret=family-e2e -d "scope=$2")"
-  expect issuer "POST /family/token ($1)" 200 "$status"
+    -d "client_id=$client" -d client_secret=family-e2e -d "scope=$scope")"
+  expect issuer "POST /family/token ($client)" 200 "$status"
   jq -er .access_token "$WORK/answer" 2>/dev/null ||
-    fail issuer "POST /family/token ($1)" "no access_token in the answer"
+    fail issuer "POST /family/token ($client)" "no access_token in the answer"
 }
 
 sha256() {
+  local file="$1"
   if command -v sha256sum >/dev/null; then
-    sha256sum "$1" | cut -c1-64
+    sha256sum "$file" | cut -c1-64
   else
-    shasum -a 256 "$1" | cut -c1-64
+    shasum -a 256 "$file" | cut -c1-64
   fi
 }
 
 # aql NODE_URL QUERY: an ad hoc AQL query at a FerroEHR node, rows in the answer.
 aql() {
-  jq -n --arg q "$2" '{q: $q}' >"$WORK/query.json"
-  call POST "$1/query/aql" -u "$CDR_USER" -H 'Content-Type: application/json' \
+  local node="$1" query="$2"
+  jq -n --arg q "$query" '{q: $q}' >"$WORK/query.json"
+  call POST "$node/query/aql" -u "$CDR_USER" -H 'Content-Type: application/json' \
     -H 'Accept: application/json' --data-binary "@$WORK/query.json"
 }
 
@@ -270,7 +275,7 @@ wait_for issuer "GET /family/.well-known/openid-configuration" \
 # FerroTERM: the synthetic set it serves from its mount.
 step FerroTERM "GET /r4/CodeSystem/\$lookup"
 status="$(call GET "$TERM/CodeSystem/\$lookup" -G --data-urlencode "system=$FINDINGS" \
-  --data-urlencode code=alpha -H 'Accept: application/fhir+json')"
+  --data-urlencode code=alpha -H "$ACCEPT_FHIR")"
 expect FerroTERM "GET CodeSystem/\$lookup" 200 "$status"
 WANT="$ALPHA_DISPLAY" holds FerroTERM "GET CodeSystem/\$lookup" \
   '.parameter[] | select(.name == "display") | .valueString == env.WANT' \
@@ -278,7 +283,7 @@ WANT="$ALPHA_DISPLAY" holds FerroTERM "GET CodeSystem/\$lookup" \
 
 step FerroTERM "GET /r4/ValueSet/\$validate-code"
 status="$(call GET "$TERM/ValueSet/\$validate-code" -G --data-urlencode "url=$FINDINGS_VS" \
-  --data-urlencode "system=$FINDINGS" --data-urlencode code=beta -H 'Accept: application/fhir+json')"
+  --data-urlencode "system=$FINDINGS" --data-urlencode code=beta -H "$ACCEPT_FHIR")"
 expect FerroTERM "GET ValueSet/\$validate-code" 200 "$status"
 holds FerroTERM "GET ValueSet/\$validate-code" \
   '.parameter[] | select(.name == "result") | .valueBoolean == true' \
@@ -286,7 +291,7 @@ holds FerroTERM "GET ValueSet/\$validate-code" \
 
 step FerroTERM "GET /r4/ConceptMap/\$translate"
 status="$(call GET "$TERM/ConceptMap/\$translate" -G --data-urlencode "url=$FINDINGS_MAP" \
-  --data-urlencode "system=$FINDINGS" --data-urlencode code=alpha -H 'Accept: application/fhir+json')"
+  --data-urlencode "system=$FINDINGS" --data-urlencode code=alpha -H "$ACCEPT_FHIR")"
 expect FerroTERM "GET ConceptMap/\$translate" 200 "$status"
 holds FerroTERM "GET ConceptMap/\$translate" \
   '[.parameter[] | select(.name == "match") | .part[] | select(.name == "concept") | .valueCoding.code] | index("T-ALPHA") != null' \
@@ -319,7 +324,7 @@ for site in "a $DOMAIN_A $EHR_A" "b $DOMAIN_B $EHR_B"; do
   identifier="$(jq -rn --arg v "$domain|$ehr" '$v | @uri')"
   status="$(call PUT "$PIX/Patient?identifier=$identifier" \
     -H "Authorization: Bearer $source_token" -H 'Content-Type: application/fhir+json' \
-    -H 'Accept: application/fhir+json' --data-binary "@$WORK/patient.json")"
+    -H "$ACCEPT_FHIR" --data-binary "@$WORK/patient.json")"
   [[ "$status" == 201 || "$status" == 200 ]] ||
     fail FerroPIX "PUT /fhir/Patient (ITI-104, site $name)" "answered $status"
 done
@@ -332,7 +337,7 @@ jq -n --arg src "$PATIENT_SYSTEM|$PATIENT_VALUE" --arg a "$DOMAIN_A" --arg b "$D
     {name: "targetSystem", valueString: $a}, {name: "targetSystem", valueString: $b}]}' \
   >"$WORK/pix.json"
 status="$(call POST "$PIX/Patient/\$ihe-pix" -H "Authorization: Bearer $consumer_token" \
-  -H 'Content-Type: application/fhir+json' -H 'Accept: application/fhir+json' \
+  -H 'Content-Type: application/fhir+json' -H "$ACCEPT_FHIR" \
   --data-binary "@$WORK/pix.json")"
 expect FerroPIX "POST /fhir/Patient/\$ihe-pix" 200 "$status"
 A="$EHR_A" B="$EHR_B" holds FerroPIX "POST /fhir/Patient/\$ihe-pix" \
@@ -341,7 +346,7 @@ A="$EHR_A" B="$EHR_B" holds FerroPIX "POST /fhir/Patient/\$ihe-pix" \
 
 step FerroPIX "GET /fhir/Patient?identifier= (ITI-78)"
 status="$(call GET "$PIX/Patient" -G --data-urlencode "identifier=$PATIENT_SYSTEM|$PATIENT_VALUE" \
-  -H "Authorization: Bearer $consumer_token" -H 'Accept: application/fhir+json')"
+  -H "Authorization: Bearer $consumer_token" -H "$ACCEPT_FHIR")"
 expect FerroPIX "GET /fhir/Patient (ITI-78)" 200 "$status"
 holds FerroPIX "GET /fhir/Patient (ITI-78)" \
   '[.entry[]? | select(.resource.resourceType == "Patient")] | length == 1' \
@@ -357,7 +362,7 @@ jq -n --arg src "$PATIENT_SYSTEM|$PATIENT_VALUE" --arg p "$PSEUDONYMS" '{
     {name: "sourceIdentifier", valueString: $src}, {name: "targetSystem", valueString: $p}]}' \
   >"$WORK/pix.json"
 status="$(call POST "$PIX/Patient/\$ihe-pix" -H "Authorization: Bearer $bridge_pix_token" \
-  -H 'Content-Type: application/fhir+json' -H 'Accept: application/fhir+json' \
+  -H 'Content-Type: application/fhir+json' -H "$ACCEPT_FHIR" \
   --data-binary "@$WORK/pix.json")"
 expect FerroPIX "POST /fhir/Patient/\$ihe-pix (pseudonym)" 200 "$status"
 pseudonym="$(P="$PSEUDONYMS" jq -er '[.parameter[] | select(.name == "targetIdentifier")
@@ -416,7 +421,7 @@ jq -n --arg profile "$PROFILE" --arg ns "$PATIENT_SYSTEM" --arg id "$PATIENT_VAL
     verificationStatus: {coding: [{system: $system, code: "alpha"}]},
     onsetDateTime: "2026-10-01T09:00:00+02:00"}' >"$WORK/condition.json"
 status="$(call POST "$BRIDGE/Condition" -H "Authorization: Bearer $bridge_token" \
-  -H 'Content-Type: application/fhir+json' -H 'Accept: application/fhir+json' \
+  -H 'Content-Type: application/fhir+json' -H "$ACCEPT_FHIR" \
   --data-binary "@$WORK/condition.json")"
 expect FerroBRIDGE "POST /fhir/Condition" 201 "$status"
 condition_id="$(jq -er .id "$WORK/answer" 2>/dev/null)" ||
@@ -424,7 +429,7 @@ condition_id="$(jq -er .id "$WORK/answer" 2>/dev/null)" ||
 
 step FerroBRIDGE "GET /fhir/Condition/$condition_id"
 status="$(call GET "$BRIDGE/Condition/$condition_id" -H "Authorization: Bearer $bridge_token" \
-  -H 'Accept: application/fhir+json')"
+  -H "$ACCEPT_FHIR")"
 expect FerroBRIDGE "GET /fhir/Condition/{id}" 200 "$status"
 SYSTEM="$FINDINGS" WANT="$ALPHA_DISPLAY" holds FerroBRIDGE "GET /fhir/Condition/{id}" \
   '.verificationStatus | .text == env.WANT and any(.coding[]; .system == env.SYSTEM and .code == "alpha")' \

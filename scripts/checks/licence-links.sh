@@ -39,10 +39,10 @@ quotes_the_rule() {
 fail=0
 
 while IFS= read -r file; do
-  [ -f "$file" ] || continue
+  [[ -f "$file" ]] || continue
   quotes_the_rule "$file" && continue
   hits="$(grep -nEi -- "$BOILERPLATE" "$file" || true)"
-  [ -n "$hits" ] || continue
+  [[ -n "$hits" ]] || continue
   while IFS= read -r hit; do
     echo "licence-links: $file:$hit" >&2
     echo "  Link that product's own LICENSE; the boilerplate states no terms." >&2
@@ -61,7 +61,7 @@ for page in "${PAGES[@]}"; do
   done
 done
 
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   exit 1
 fi
 

@@ -51,7 +51,7 @@ readonly BUZZWORDS='delve|robust|elevate|testament|landscape|leverage|tapestry|u
 readonly ATTRIBUTION='co-authored-by:[[:space:]]*.*(claude|anthropic|\[bot\])|generated[[:space:]]+with[[:space:]]+.*claude|generated[[:space:]]+by[[:space:]]+.*claude|assisted-by:[[:space:]]*.*claude'
 
 files=()
-if [ "$#" -gt 0 ]; then
+if [[ "$#" -gt 0 ]]; then
   files=("$@")
 else
   while IFS= read -r tracked; do
@@ -68,7 +68,7 @@ checked=0
 check() {
   local file="$1" pattern="$2" advice="$3" hits
   hits="$(grep -nEi -- "$pattern" "$file" || true)"
-  [ -n "$hits" ] || return 0
+  [[ -n "$hits" ]] || return 0
   while IFS= read -r hit; do
     echo "writing-style: $file:$hit" >&2
     echo "  $advice" >&2
@@ -77,7 +77,7 @@ check() {
 }
 
 for file in "${files[@]}"; do
-  [ -f "$file" ] || continue
+  [[ -f "$file" ]] || continue
   is_exempt "$file" && continue
   checked=$((checked + 1))
 
@@ -88,7 +88,7 @@ for file in "${files[@]}"; do
   check "$file" "$ATTRIBUTION" 'AI attribution: text describes only the change.' || fail=1
 done
 
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   echo "writing-style: FAILED (.claude/rules/writing-style.md)" >&2
   exit 1
 fi

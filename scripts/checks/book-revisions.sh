@@ -29,12 +29,13 @@ readonly SRC=website/book/src
 readonly RECORD="$SRC/revisions.md"
 today="$(date -u +%F)"
 
-[ -f "$RECORD" ] || { echo "book-revisions: $RECORD is missing" >&2; exit 1; }
+[[ -f "$RECORD" ]] || { echo "book-revisions: $RECORD is missing" >&2; exit 1; }
 
 valid_date() {
-  [[ "$1" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || return 1
+  local date="$1"
+  [[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || return 1
   # BSD date on macOS, GNU date on the runner.
-  date -u -j -f %F "$1" +%F >/dev/null 2>&1 || date -u -d "$1" +%F >/dev/null 2>&1
+  date -u -j -f %F "$date" +%F >/dev/null 2>&1 || date -u -d "$date" +%F >/dev/null 2>&1
 }
 
 # The record's rows as "date<TAB>page", newest first as written.
@@ -45,7 +46,7 @@ pages=0
 
 while IFS= read -r file; do
   rel="${file#"$SRC"/}"
-  [ "$rel" = SUMMARY.md ] && continue
+  [[ "$rel" = SUMMARY.md ]] && continue
   pages=$((pages + 1))
 
   line="$(sed -n 3p "$file")"
@@ -64,10 +65,10 @@ while IFS= read -r file; do
   fi
 
   newest="$(printf '%s\n' "$rows" | awk -F '\t' -v p="$rel" '$2 == p { print $1; exit }')"
-  if [ -z "$newest" ]; then
+  if [[ -z "$newest" ]]; then
     echo "book-revisions: $rel has no row in revisions.md" >&2
     fail=1
-  elif [ "$newest" != "$dated" ]; then
+  elif [[ "$newest" != "$dated" ]]; then
     echo "book-revisions: $rel says revised $dated, but its newest row in revisions.md is $newest" >&2
     fail=1
   fi
@@ -75,17 +76,17 @@ done < <(find "$SRC" -name '*.md' | sort)
 
 previous=9999-99-99
 while IFS=$'\t' read -r dated rel; do
-  [ -n "$rel" ] || continue
+  [[ -n "$rel" ]] || continue
   if [[ "$dated" > "$previous" ]]; then
     echo "book-revisions: revisions.md lists $dated below $previous; newest goes first" >&2
     fail=1
   fi
   previous="$dated"
-  [ -f "$SRC/$rel" ] || { echo "book-revisions: revisions.md names $rel, which is not a page" >&2; fail=1; }
+  [[ -f "$SRC/$rel" ]] || { echo "book-revisions: revisions.md names $rel, which is not a page" >&2; fail=1; }
   valid_date "$dated" || { echo "book-revisions: revisions.md row for $rel: $dated is not a date" >&2; fail=1; }
 done <<< "$rows"
 
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   echo "book-revisions: FAILED" >&2
   exit 1
 fi

@@ -34,7 +34,8 @@ die() { echo "ehds-tracker: $*" >&2; exit 1; }
 # "Repo#N" to OPEN, CLOSED or UNKNOWN; ENTRIES is a list of
 # {where, status, issues}.
 findings() {
-  jq -nr --argjson states "$1" --argjson entries "$2" '
+  local states="$1" entries="$2"
+  jq -nr --argjson states "$states" --argjson entries "$entries" '
     $entries[]
     | . as $e
     | ([$e.issues[] | $states[.] // "UNKNOWN"]) as $s

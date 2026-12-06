@@ -44,9 +44,9 @@ fail=0
 while IFS= read -r file; do
   is_documentation "$file" && continue
   refs="$(grep -oE '[A-Za-z0-9_./-]+\.(png|jpg|jpeg)' "$file" | sort -u || true)"
-  [ -n "$refs" ] || continue
+  [[ -n "$refs" ]] || continue
   while IFS= read -r ref; do
-    [ -n "$ref" ] || continue
+    [[ -n "$ref" ]] || continue
     is_mandated "$ref" && continue
     vector="${ref%.*}.svg"
     base="$(basename "$vector")"
@@ -58,7 +58,7 @@ while IFS= read -r file; do
   done <<< "$refs"
 done <<< "$(git ls-files '*.html' '*.md')"
 
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   exit 1
 fi
 

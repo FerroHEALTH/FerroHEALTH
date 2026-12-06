@@ -16,7 +16,7 @@
 set -euo pipefail
 
 readonly SITE="${1:?usage: $0 SITE}"
-[ -d "$SITE" ] || { echo "internal-links: no such directory: $SITE" >&2; exit 1; }
+[[ -d "$SITE" ]] || { echo "internal-links: no such directory: $SITE" >&2; exit 1; }
 
 fail=0
 
@@ -28,15 +28,16 @@ while IFS= read -r page; do
   targets="$(grep -oE '(href|src)="[^"]*"' "$page" | sed -E 's/^(href|src)="//; s/"$//')"
 
   while IFS= read -r target; do
-    [ -n "$target" ] || continue
+    [[ -n "$target" ]] || continue
     case "$target" in
       http://*|https://*|mailto:*|tel:*|data:*|"#"*) continue ;;
+      *) ;;
     esac
 
     # Drop the query and the fragment; what is left is the path to resolve.
     path="${target%%#*}"
     path="${path%%\?*}"
-    [ -n "$path" ] || continue
+    [[ -n "$path" ]] || continue
 
     case "$path" in
       /*) resolved="$SITE$path" ;;
@@ -46,9 +47,10 @@ while IFS= read -r page; do
     # A directory URL is served by its index.html.
     case "$resolved" in
       */) resolved="${resolved}index.html" ;;
+      *) ;;
     esac
 
-    if [ ! -e "$resolved" ]; then
+    if [[ ! -e "$resolved" ]]; then
       echo "internal-links: $rel -> $target (no $resolved)" >&2
       fail=1
     fi
@@ -56,7 +58,7 @@ while IFS= read -r page; do
 
   # A same-page fragment has to name an id that exists on that page.
   while IFS= read -r fragment; do
-    [ -n "$fragment" ] || continue
+    [[ -n "$fragment" ]] || continue
     id="${fragment#\#}"
     grep -q "id=\"$id\"" "$page" || {
       echo "internal-links: $rel -> $fragment (no element with that id)" >&2
@@ -66,7 +68,7 @@ while IFS= read -r page; do
 
 done <<< "$(find "$SITE" -name '*.html')"
 
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   echo "internal-links: FAILED" >&2
   exit 1
 fi

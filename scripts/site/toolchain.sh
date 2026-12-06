@@ -17,6 +17,6 @@ export MDBOOK_VERSION=0.5.4
 export MDBOOK_LINT_VERSION=0.14.4
 export LYCHEE_VERSION=0.24.2
 
-if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+if [[ "${BASH_SOURCE[0]}" = "$0" ]]; then
   echo "mdbook@${MDBOOK_VERSION},mdbook-lint@${MDBOOK_LINT_VERSION},lychee@${LYCHEE_VERSION}"
 fi

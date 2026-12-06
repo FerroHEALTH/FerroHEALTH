@@ -229,8 +229,9 @@ step "writing the development secrets under .work/secrets"
 # ferroehr-postgres create the roles with these demo passwords. Every
 # database URL verifies the server against the CA compose.yaml's db-tls makes.
 for n in a b c d; do
-  printf 'postgres://ferroehr_%s:ferroehr_%s_demo@ferroehr-postgres:5432/ferroehr_%s?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
-    "$n" "$n" "$n" >"$WORK/secrets/ferroehr-$n-db-url"
+  member_password="ferroehr_${n}_demo"
+  printf 'postgres://ferroehr_%s:%s@ferroehr-postgres:5432/ferroehr_%s?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
+    "$n" "$member_password" "$n" >"$WORK/secrets/ferroehr-$n-db-url"
 done
 printf 'demo-ferrofed-pix' >"$WORK/secrets/ferrofed-pix-secret"
 openssl rand -base64 32 >"$WORK/secrets/ferropix-data-key"

@@ -37,7 +37,6 @@ readonly NODE_A=http://127.0.0.1:8081/ferroehr/rest/openehr/v1
 readonly NODE_B=http://127.0.0.1:8082/ferroehr/rest/openehr/v1
 readonly TERM=http://127.0.0.1:8083/r4
 readonly PIX=http://127.0.0.1:8070/fhir
-readonly CDR_USER=ferroehr:ferroehr
 readonly ACCEPT_FHIR='Accept: application/fhir+json'
 
 # The synthetic patient: FerroFED's cross-reference rows name the same values.
@@ -164,7 +163,7 @@ wait_for() {
 token() {
   local client="$1" scope="$2" status
   status="$(call POST "$ISSUER/token" -d grant_type=client_credentials \
-    -d "client_id=$client" -d client_secret=family-e2e -d "scope=$scope")"
+    -d "client_id=$client" -d "client_secret=$client_secret" -d "scope=$scope")"
   expect issuer "POST /family/token ($client)" 200 "$status"
   jq -er .access_token "$WORK/answer" 2>/dev/null ||
     fail issuer "POST /family/token ($client)" "no access_token in the answer"
@@ -190,6 +189,11 @@ aql() {
 for tool in curl jq openssl; do
   command -v "$tool" >/dev/null || fail lane preflight "$tool is not installed"
 done
+# The nodes check the Basic password against an Argon2id hash, which OpenSSL
+# derives from 3.2 on.
+openssl kdf -keylen 32 -kdfopt pass:probe -kdfopt salt:probeprobe -kdfopt iter:1 \
+  -kdfopt memcost:8 -kdfopt lanes:1 -binary ARGON2ID >/dev/null 2>&1 ||
+  fail lane preflight "openssl derives no Argon2id hash; OpenSSL 3.2 or later is required"
 
 mkdir -p "$WORK/secrets" "$WORK/fixtures/opt" "$WORK/fixtures/composition" "$WORK/definitions"
 : >"$WORK/answer"
@@ -217,10 +221,30 @@ done
 step lane "writing the development secrets under .work/"
 # The containers run as non-root users that must read these files, so they
 # are world-readable inside a directory git ignores. Development values only.
-printf 'ferroehr' >"$WORK/secrets/cdr_password"
+# The Basic user's password, and its Argon2id hash in the PHC form FerroEHR
+# reads, at FerroEHR's floor (m=19456, t=2, p=1).
+cdr_password="$(openssl rand -hex 16)"
+printf '%s' "$cdr_password" >"$WORK/secrets/cdr_password"
+readonly CDR_USER="ferroehr:$cdr_password"
+salt="$(openssl rand -hex 8)"
+cdr_hash="$(openssl kdf -keylen 32 -kdfopt "pass:$cdr_password" -kdfopt "salt:$salt" -kdfopt iter:2 \
+  -kdfopt memcost:19456 -kdfopt lanes:1 -binary ARGON2ID | base64 | tr -d '=\n')"
+printf "\$argon2id\$v=19\$m=19456,t=2,p=1\$%s\$%s" "$(printf '%s' "$salt" | base64 | tr -d '=\n')" "$cdr_hash" \
+  >"$WORK/secrets/cdr-password-hash"
+# The clients' secret at the lane's issuer, which accepts any.
+client_secret="$(openssl rand -hex 16)"
+# Each node database's superuser and role passwords, and the URL the node
+# connects with; 20-role-password.sh sets the role's from its file.
+openssl rand -hex 16 | tr -d '\n' >"$WORK/secrets/ferroehr-postgres-password"
+for node in a b; do
+  node_password="$(openssl rand -hex 16)"
+  printf '%s' "$node_password" >"$WORK/secrets/ferroehr-$node-db-password"
+  printf 'postgres://ferroehr:%s@ferroehr-%s-postgres:5432/ferroehr?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
+    "$node_password" "$node" >"$WORK/secrets/ferroehr-$node-db-url"
+done
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 \
   -out "$WORK/secrets/ferrofed-signing-key.pem" 2>/dev/null
-printf 'family-e2e' >"$WORK/secrets/ferrofed-pix-client-secret"
+printf '%s' "$client_secret" >"$WORK/secrets/ferrofed-pix-client-secret"
 openssl rand -base64 32 >"$WORK/secrets/ferropix-data-key"
 openssl rand -hex 16 | tr -d '\n' >"$WORK/secrets/ferropix-postgres-password"
 pix_password="$(openssl rand -hex 16)"
@@ -236,7 +260,7 @@ printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=
   "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"
-printf 'family-e2e' >"$WORK/secrets/ferrobridge-pix-client-secret"
+printf '%s' "$client_secret" >"$WORK/secrets/ferrobridge-pix-client-secret"
 chmod 644 "$WORK"/secrets/*
 
 trap cleanup EXIT

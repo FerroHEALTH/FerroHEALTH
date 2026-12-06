@@ -3,11 +3,11 @@
 #
 # The configuration both FerroEHR nodes of the family lane share, mounted
 # read-only at /etc/ferroehr/ferroehr.toml, which FERROEHR_CONFIG names. It
-# is FerroEHR's quickstart posture: one Basic user, ferroehr / ferroehr (the
-# hash is Argon2id of "ferroehr"), with every SMART on openEHR resource scope
-# and no role gate.
-# Development credentials, NOT for anything real. compose.yaml sets each
-# node's database and system_id in the environment.
+# is FerroEHR's quickstart posture: one Basic user, `ferroehr`, with every
+# SMART on openEHR resource scope and no role gate. Its password is generated
+# by run.sh on every run, and the node reads the password's Argon2id hash
+# from a file secret. compose.yaml sets each node's database URL file and
+# system_id in the environment.
 
 [deployment]
 profile = "sandbox"
@@ -53,7 +53,7 @@ binding_issuer = "urn:ferroehr:basic-user"
 
 [[auth.basic.users]]
 user = "ferroehr"
-password_hash = "$argon2id$v=19$m=19456,t=2,p=1$ZmVycm9laHJEZXZTYWx0$be5nPwWjfUl1qvSrvkvqvdMOuCgM0VFcN/VN4MFLjT8"
+password_hash_file = "/run/secrets/cdr_password_hash"
 scopes = ["user/composition-*.cruds", "user/template-*.cruds", "user/aql-*.cruds", "__ferroehr.platform"]
 roles = ["ADMIN", "USER"]
 

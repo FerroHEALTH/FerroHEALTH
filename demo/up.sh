@@ -226,27 +226,33 @@ step "writing the development secrets under .work/secrets"
   openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -pkeyopt ec_param_enc:named_curve \
     -out "$WORK/secrets/ferrofed-signing-key.pem" 2>/dev/null
 # Each member's database URL; 20-member-databases.sh and compose.yaml's
-# ferroehr-postgres create the roles with these demo passwords.
+# ferroehr-postgres create the roles with these demo passwords. Every
+# database URL verifies the server against the CA compose.yaml's db-tls makes.
 for n in a b c d; do
-  printf 'postgres://ferroehr_%s:ferroehr_%s_demo@ferroehr-postgres:5432/ferroehr_%s' "$n" "$n" "$n" \
-    >"$WORK/secrets/ferroehr-$n-db-url"
+  member_password="ferroehr_${n}_demo"
+  printf 'postgres://ferroehr_%s:%s@ferroehr-postgres:5432/ferroehr_%s?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
+    "$n" "$member_password" "$n" >"$WORK/secrets/ferroehr-$n-db-url"
 done
 printf 'demo-ferrofed-pix' >"$WORK/secrets/ferrofed-pix-secret"
 openssl rand -base64 32 >"$WORK/secrets/ferropix-data-key"
 openssl rand -hex 16 | tr -d '\n' >"$WORK/secrets/ferropix-postgres-password"
 pix_password="$(openssl rand -hex 16)"
 printf '%s' "$pix_password" >"$WORK/secrets/ferropix-db-password"
-printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix' "$pix_password" \
-  >"$WORK/secrets/ferropix-db-url"
-# FerroBRIDGE's state store on the compose network, without TLS, and its
-# sealing and lookup keys; the store starts empty on every run.
+printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
+  "$pix_password" >"$WORK/secrets/ferropix-db-url"
+# FerroBRIDGE's state store, whose CA ferrobridge/config.toml names in
+# [state] tls_ca_file, and its sealing and lookup keys; the store starts
+# empty on every run.
 bridge_password="$(openssl rand -hex 16)"
 printf '%s' "$bridge_password" >"$WORK/secrets/ferrobridge-state-password"
-printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=disable' \
+printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=verify-full' \
   "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"
 chmod 644 "$WORK"/secrets/* "$TLS"/*
+
+step "making the database CA and the database certificates (db-tls)"
+compose run --rm db-tls >/dev/null || fail "db-tls did not write the database certificates"
 
 step "checking every product's configuration against its pinned image"
 COMPOSE="${compose_cmd[*]}" ../scripts/e2e/config-check.sh demo compose.yaml \

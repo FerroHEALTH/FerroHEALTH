@@ -163,6 +163,24 @@ jobs:
       - name: No version outside a rendered marker
         run: scripts/checks/no-typed-version.sh
 
+  # Every PostgreSQL connection the repository commits verifies its server
+  # over TLS (the family rule of 2026-12-06): no escape hatch set, and no URL
+  # or sslmode short of verify-full to a host that is not loopback.
+  db-transport:
+    name: db transport
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The guard holds on its fixtures
+        run: scripts/checks/db-transport.sh --self-test
+      - name: Every PostgreSQL connection verifies its server
+        run: scripts/checks/db-transport.sh
+
   # A licence link states terms. The BUSL-1.1 boilerplate fills none of its
   # parameters in, so the repository links each product's own LICENSE instead.
   licensing:
@@ -322,6 +340,7 @@ jobs:
       - assets
       - diagram
       - versions
+      - db-transport
       - licensing
       - book-revisions
       - ehds-pages

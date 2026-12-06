@@ -37,9 +37,11 @@ trust_roots_without_revocation_file = "/run/demo-tls/ca.crt"
 directory = "/etc/ferrobridge/mappings"
 
 # The bridge's own state, the facade's identity map among it, in its
-# PostgreSQL database on the compose network.
+# PostgreSQL database on the compose network, over TLS verified against the
+# demo's database CA.
 [state]
 url_file = "/run/secrets/ferrobridge-state-url"
+tls_ca_file = "/etc/db-ca/ca.crt"
 
 [state.seal]
 lookup_key_file = "/run/secrets/ferrobridge-lookup-key"

@@ -322,7 +322,9 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: ./.github/workflows/family-e2e.yml
+    # The self-repository form (`uses: $/...`) is what zizmor asks for, and
+    # actionlint 1.7.12, the gate above, refuses it (rhysd/actionlint#711).
+    uses: ./.github/workflows/family-e2e.yml # zizmor: ignore[self-repository]
 
   # conclusion: the one status check the branch ruleset requires. It `needs`
   # every other job and runs on `always()`, so it reports even when a job is

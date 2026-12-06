@@ -515,9 +515,9 @@
                 the eHDSI Cryptographic Algorithms (§3) and IHE ATNA allow; in
                 FerroTERM's NTS add-on, whose default minimum is TLS 1.2
                 because the Dutch national terminology server speaks only
-                TLS 1.2; and in FerroBRIDGE's MLLP listener, its PostgreSQL and
-                AMQP clients and its clients for remote references and inbound
-                recovery calls, which accept TLS 1.2 beside TLS 1.3 by default.
+                TLS 1.2; and in FerroBRIDGE's usage report client and its
+                console's client of the bridge, which still take their HTTP
+                library's default of TLS 1.2 and 1.3.
                 The other uses with no standard are the XML Signature and XML
                 Encryption of SAML; OpenID4VP response encryption, for which
                 OpenID4VC HAIP names no post-quantum key agreement; the

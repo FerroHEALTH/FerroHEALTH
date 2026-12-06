@@ -220,13 +220,14 @@ openssl rand -base64 32 >"$WORK/secrets/ferropix-data-key"
 openssl rand -hex 16 | tr -d '\n' >"$WORK/secrets/ferropix-postgres-password"
 pix_password="$(openssl rand -hex 16)"
 printf '%s' "$pix_password" >"$WORK/secrets/ferropix-db-password"
-printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix' "$pix_password" \
-  >"$WORK/secrets/ferropix-db-url"
-# FerroBRIDGE's state store on the compose network, without TLS, and its
-# development sealing and lookup keys.
+# Every database URL verifies the server against the CA db-tls makes.
+# FerroBRIDGE reads that CA from [state] tls_ca_file in its config.toml.
+printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
+  "$pix_password" >"$WORK/secrets/ferropix-db-url"
+# FerroBRIDGE's state store and its development sealing and lookup keys.
 bridge_password="$(openssl rand -hex 16)"
 printf '%s' "$bridge_password" >"$WORK/secrets/ferrobridge-state-password"
-printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=disable' \
+printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=verify-full' \
   "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"
@@ -247,6 +248,9 @@ jq -e '.keys | length > 0' "$WORK/issuer/jwks.json" >/dev/null 2>&1 ||
 chmod 644 "$WORK/issuer/jwks.json"
 
 compose pull --quiet
+# The database CA exists before any product reads its configuration.
+step lane "making the database development CA and certificates (db-tls)"
+compose run --rm db-tls >/dev/null || fail lane "compose run db-tls" "the certificates were not written"
 # FerroFED, FerroBRIDGE and FerroPIX join the issuer's network namespace, so
 # the issuer runs while they check their configuration.
 step lane "checking every product's configuration against its pinned image"
@@ -468,5 +472,23 @@ holds FerroFED "POST /v1/query/aql" \
 # TODO(#66): the federated patient summary from both nodes, with codes
 # translated through FerroTERM, once FerroFED and FerroPIX release it.
 step FerroFED "GET /fhir/Patient/\$summary: pending, see FerroHEALTH#66"
+
+# Every product session at every database is TLS 1.3, read from inside the
+# server (pg_stat_ssl joined to pg_stat_activity), and each database has one.
+for db in "ferroehr-a-postgres ferroehr ferroehr" "ferroehr-b-postgres ferroehr ferroehr" \
+  "ferropix-postgres postgres ferropix" "ferrobridge-postgres ferrobridge ferrobridge"; do
+  read -r service user database <<<"$db"
+  step lane "$service: pg_stat_ssl (every TCP session is TLS 1.3)"
+  sessions="$(compose exec -T "$service" psql -U "$user" -d "$database" -AtF ' ' -c \
+    "SELECT count(*) FILTER (WHERE s.ssl AND s.version = 'TLSv1.3'),
+       count(*) FILTER (WHERE NOT s.ssl OR s.version IS DISTINCT FROM 'TLSv1.3')
+     FROM pg_stat_ssl s JOIN pg_stat_activity a USING (pid)
+     WHERE a.backend_type = 'client backend' AND a.client_addr IS NOT NULL" 2>"$WORK/curl.err")" ||
+    fail lane "$service pg_stat_ssl" "psql did not answer"
+  read -r tls13 other <<<"$sessions"
+  [[ "${other:-x}" == 0 && "${tls13:-0}" -gt 0 ]] ||
+    fail lane "$service pg_stat_ssl" "${tls13:-?} TLS 1.3 sessions and ${other:-?} others; every one must be TLS 1.3"
+  echo "family-e2e: $service: $tls13 TLS 1.3 sessions, none other"
+done
 
 step lane "every step passed"

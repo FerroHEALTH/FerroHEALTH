@@ -23,6 +23,12 @@
 # revocation, since the demo CA publishes no CRL or OCSP responder; FerroFED
 # and the consoles also read it through SSL_CERT_FILE.
 #
+# THE DATABASES. Every PostgreSQL speaks TLS 1.3 alone and refuses TCP
+# without TLS, under a certificate of a second development CA, which the
+# db-tls service makes and whose key it deletes; every product verifies its
+# database (`sslmode=verify-full`) against that CA, carried by the db-ca
+# volume.
+#
 # PORTS. Every published port binds the loopback interface.
 #
 #   8443  Keycloak             3001  FerroEHR viewer, member A
@@ -55,6 +61,33 @@ x-demo-tls: &demo-tls
   target: /run/demo-tls
   read_only: true
 
+# What every PostgreSQL of the demo runs with: TLS 1.3 alone, under the
+# certificate db-tls writes into the server's own volume at /etc/db-tls.
+x-postgres-tls-command: &postgres-tls-command
+  - postgres
+  - -c
+  - ssl=on
+  - -c
+  - ssl_min_protocol_version=TLSv1.3
+  - -c
+  - ssl_cert_file=/etc/db-tls/server.crt
+  - -c
+  - ssl_key_file=/etc/db-tls/server.key
+
+# The rule that refuses TCP without TLS, run once on the empty data directory.
+x-postgres-hostssl-only: &postgres-hostssl-only
+  type: bind
+  source: ../scripts/e2e/db-hostssl-only.sh
+  target: /docker-entrypoint-initdb.d/90-hostssl-only.sh
+  read_only: true
+
+# The database CA's certificate, which every database client reads.
+x-db-ca: &db-ca
+  type: volume
+  source: db-ca
+  target: /etc/db-ca
+  read_only: true
+
 x-ferroehr-member: &ferroehr-member
   <<: *hardened
   image: ghcr.io/ferrohealth/ferroehr:5.7.0@sha256:44c9268cb8a154df118a10ffe84329633f22923ea2cc54261ff0cea57a2ee7e7
@@ -65,6 +98,7 @@ x-ferroehr-member: &ferroehr-member
       target: /etc/ferroehr/ferroehr.toml
       read_only: true
     - *demo-tls
+    - *db-ca
   read_only: true
   tmpfs:
     - /tmp
@@ -102,6 +136,7 @@ x-ferroehr-definitions: &ferroehr-definitions
       target: /etc/ferroehr/definitions
       read_only: true
     - *demo-tls
+    - *db-ca
   read_only: true
   tmpfs:
     - /tmp
@@ -234,9 +269,37 @@ services:
 
   # The one database server of the four members, FerroEHR's own image; the
   # mounted script gives members B, C and D a database each.
+  # Makes the database CA, writes each database its certificate, keeps the
+  # CA's certificate in db-ca and deletes the CA's key (db-tls.sh). It runs
+  # the pinned PostgreSQL image for its `openssl`, with no network.
+  db-tls:
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    entrypoint: ["sh", "/db-tls.sh"]
+    command: [ferroehr-postgres, ferropix-postgres, ferrobridge-postgres]
+    network_mode: none
+    restart: "no"
+    volumes:
+      - type: bind
+        source: ../scripts/e2e/db-tls.sh
+        target: /db-tls.sh
+        read_only: true
+      - db-ca:/ca
+      - ferroehr-postgres-tls:/tls/ferroehr-postgres
+      - ferropix-postgres-tls:/tls/ferropix-postgres
+      - ferrobridge-postgres-tls:/tls/ferrobridge-postgres
+    # Root writes the files and hands the keys to `postgres`.
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt:
+      - no-new-privileges:true
+
   ferroehr-postgres:
     image: ghcr.io/ferrohealth/ferroehr-postgres:5.7.0@sha256:3b7dbfce603b4ff3c8a29366655f195baf2bfeaf903a1bf1be851ba69293743a
     restart: unless-stopped
+    command: *postgres-tls-command
+    depends_on:
+      db-tls:
+        condition: service_completed_successfully
     environment:
       POSTGRES_PASSWORD: postgres
       PG_INIT_USER: ferroehr_a
@@ -248,6 +311,8 @@ services:
         source: ./ferroehr/20-member-databases.sh
         target: /docker-entrypoint-initdb.d/20-member-databases.sh
         read_only: true
+      - ferroehr-postgres-tls:/etc/db-tls:ro
+      - *postgres-hostssl-only
     # The entrypoint starts as root to chown the data directory and drops to
     # `postgres`, so it keeps exactly the capabilities that needs.
     cap_drop: [ALL]
@@ -469,6 +534,10 @@ services:
     environment:
       POSTGRES_DB: ferropix
       POSTGRES_PASSWORD_FILE: /run/secrets/ferropix-postgres-password
+    command: *postgres-tls-command
+    depends_on:
+      db-tls:
+        condition: service_completed_successfully
     secrets:
       - ferropix-postgres-password
       - ferropix-db-password
@@ -479,6 +548,8 @@ services:
         source: ../e2e/family/ferropix/10-ferropix-role.sh
         target: /docker-entrypoint-initdb.d/10-ferropix-role.sh
         read_only: true
+      - ferropix-postgres-tls:/etc/db-tls:ro
+      - *postgres-hostssl-only
     tmpfs:
       - /var/lib/postgresql
     healthcheck:
@@ -517,6 +588,7 @@ services:
         target: /etc/ferropix/ferropix.toml
         read_only: true
       - *demo-tls
+      - *db-ca
       # The audit spool, owned by the image's user.
       - ferropix-state:/var/lib/ferropix
     read_only: true
@@ -642,6 +714,7 @@ services:
         target: /etc/ferrobridge/mappings
         read_only: true
       - *demo-tls
+      - *db-ca
     read_only: true
     healthcheck:
       test: ["CMD", "/usr/local/bin/ferrobridge", "healthcheck"]
@@ -659,8 +732,15 @@ services:
       POSTGRES_USER: ferrobridge
       POSTGRES_DB: ferrobridge
       POSTGRES_PASSWORD_FILE: /run/secrets/ferrobridge-state-password
+    command: *postgres-tls-command
+    depends_on:
+      db-tls:
+        condition: service_completed_successfully
     secrets:
       - ferrobridge-state-password
+    volumes:
+      - ferrobridge-postgres-tls:/etc/db-tls:ro
+      - *postgres-hostssl-only
     tmpfs:
       - /var/lib/postgresql
     healthcheck:
@@ -722,5 +802,11 @@ secrets:
 
 volumes:
   ferrofed-state:
+  # The database CA's certificate, and each database's own certificate and
+  # key, which db-tls writes.
+  db-ca:
+  ferroehr-postgres-tls:
+  ferropix-postgres-tls:
+  ferrobridge-postgres-tls:
   ferroterm-state:
   ferropix-state:

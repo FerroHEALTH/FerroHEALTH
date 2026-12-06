@@ -36,6 +36,9 @@ Security Cheat Sheet, SLSA v1.0, and OpenSSF Scorecard.
   SVG is what `scripts/diagrams/ferrohealth-architecture.py` draws.
 - `book revisions`: `scripts/checks/book-revisions.sh`, every page of the
   family book is dated and `revisions.md` agrees.
+- `db transport`: `scripts/checks/db-transport.sh`, every PostgreSQL
+  connection a committed file makes to a host that is not loopback says
+  `sslmode=verify-full`, and none sets `unverified_transport = true`.
 - `family lane scope` and `family`: whether the change reaches the family
   end-to-end lane, and the lane itself, called from `family-e2e.yml` when it
   does.

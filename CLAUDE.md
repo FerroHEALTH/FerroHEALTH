@@ -98,7 +98,8 @@ in step.
   (the committed SVG is what the generator draws), `csp.sh` (every assembled
   page carries a same-origin policy naming all its inline code) and
   `book-revisions.sh` (every book page is dated, and `revisions.md` agrees),
-  and `ehds-tracker.sh` (the EHDS readiness source says planned about no
+  `db-transport.sh` (every committed PostgreSQL connection is TLS with
+  `sslmode=verify-full`, loopback aside), and `ehds-tracker.sh` (the EHDS readiness source says planned about no
   closed work, reading each issue from its own repository).
 - `scripts/render/ehds-pages.sh`: renders the EHDS readiness record and the
   technical documentation index of the family book from
@@ -125,6 +126,7 @@ scripts/checks/internal-links.sh _site
 scripts/checks/csp.sh _site
 lychee --offline --include-fragments --root-dir "$PWD/_site" './_site/**/*.html'
 scripts/checks/book-revisions.sh
+scripts/checks/db-transport.sh --self-test && scripts/checks/db-transport.sh
 scripts/render/ehds-pages.sh --check
 scripts/checks/ehds-tracker.sh --self-test && scripts/checks/ehds-tracker.sh
 scripts/checks/writing-style.sh

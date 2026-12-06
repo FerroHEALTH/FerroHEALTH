@@ -54,6 +54,12 @@ sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keyc
 `down.sh` keeps the CA, so a browser that trusts it keeps trusting it.
 `down.sh --purge` deletes it with everything else under `demo/.work/`.
 
+The three PostgreSQL servers speak TLS 1.3 alone and refuse a TCP connection
+without TLS. Their certificates come from a second development CA, which the
+one-shot `db-tls` service makes on every fresh start with no network; it keeps
+only the CA certificate, in the `db-ca` volume, and deletes the CA key. Every
+product connects with `sslmode=verify-full` against that certificate.
+
 ## The users
 
 | User | Password | Roles |

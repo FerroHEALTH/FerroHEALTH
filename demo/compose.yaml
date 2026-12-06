@@ -716,6 +716,10 @@ services:
       - *demo-tls
       - *db-ca
     read_only: true
+    # The state store's TLS relay listens on a Unix socket in a directory it
+    # creates under /tmp.
+    tmpfs:
+      - /tmp
     healthcheck:
       test: ["CMD", "/usr/local/bin/ferrobridge", "healthcheck"]
       interval: 5s

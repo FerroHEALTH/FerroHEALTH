@@ -367,6 +367,10 @@ services:
         read_only: true
       - *db-ca
     read_only: true
+    # The state store's TLS relay listens on a Unix socket in a directory it
+    # creates under /tmp.
+    tmpfs:
+      - /tmp
 
   # FerroBRIDGE's state store, which holds the facade's identity map: the
   # PostgreSQL release the bridge requires, owned by the role it connects as.

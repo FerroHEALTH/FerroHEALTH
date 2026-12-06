@@ -22,10 +22,11 @@ fed() {
 step "storing three queries at the gateway, distributed to every member"
 # store NAME [VERSION] AQL: one stored query, sent to every member.
 store() {
-  local status path="/v1/definition/query/org.ferrohealth.demo::$1"
-  [[ -n "$2" ]] && path="$path/$2"
+  local name="$1" version="$2" aql="$3" status
+  local path="/v1/definition/query/org.ferrohealth.demo::$name"
+  [[ -n "$version" ]] && path="$path/$version"
   status="$(fed PUT "$path" -H 'Content-Type: text/plain' -H 'openEHR-federation-endpoint: *' \
-    --data-binary "$3")"
+    --data-binary "$aql")"
   [[ "$status" =~ ^(200|201|204|207)$ ]] || fail "FerroFED PUT $path answered $status"
 }
 patient_where="e/ehr_status/subject/external_ref/id/value = \$patient AND e/ehr_status/subject/external_ref/namespace = '$PATIENT_SYSTEM'"

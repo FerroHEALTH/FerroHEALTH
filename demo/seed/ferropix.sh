@@ -16,21 +16,24 @@ steward_token="$(token demo-steward)"
 
 # operator METHOD PATH [BODY]: one operator API call as the steward.
 operator() {
-  local status
+  local method="$1" path="$2" status
   if [[ $# -ge 3 ]]; then
-    status="$(call "$1" "$OPERATOR$2" -H "Authorization: Bearer $steward_token" \
-      -H 'Content-Type: application/json' --data-binary "$3")"
+    local body="$3"
+    status="$(call "$method" "$OPERATOR$path" -H "Authorization: Bearer $steward_token" \
+      -H 'Content-Type: application/json' --data-binary "$body")"
   else
-    status="$(call "$1" "$OPERATOR$2" -H "Authorization: Bearer $steward_token")"
+    status="$(call "$method" "$OPERATOR$path" -H "Authorization: Bearer $steward_token")"
   fi
-  [[ "$status" =~ ^2 ]] || fail "FerroPIX $1 /operator$2 answered $status"
+  [[ "$status" =~ ^2 ]] || fail "FerroPIX $method /operator$path answered $status"
 }
 
 # patient_json ROW...: the FHIR Patient of one population row.
 patient_json() {
-  jq -n --arg s "urn:oid:2.999.3.$(index "$3")" --arg mrn "$4" --arg given "$5" --arg family "$6" \
-    --arg gender "$7" --arg birth "$8" --arg bsn "$9" --arg bs "$BSN_SYSTEM" --arg street "${10}" \
-    --arg postcode "${11}" --arg city "${12}" --arg phone "${13}" --arg email "${14}" '
+  local hospital="$3" mrn="$4" given="$5" family="$6" gender="$7" birth="$8" bsn="$9" street="${10}"
+  local postcode="${11}" city="${12}" phone="${13}" email="${14}"
+  jq -n --arg s "urn:oid:2.999.3.$(index "$hospital")" --arg mrn "$mrn" --arg given "$given" --arg family "$family" \
+    --arg gender "$gender" --arg birth "$birth" --arg bsn "$bsn" --arg bs "$BSN_SYSTEM" --arg street "$street" \
+    --arg postcode "$postcode" --arg city "$city" --arg phone "$phone" --arg email "$email" '
     def given: $given;
     {resourceType: "Patient",
      identifier: ([{system: $s, value: $mrn}] + (if $bsn == "-" then [] else [{system: $bs, value: $bsn}] end)),
@@ -45,28 +48,31 @@ patient_json() {
 
 # mllp MESSAGE: one HL7 v2 message to FerroPIX's listener; prints its MSA-1.
 mllp() {
-  printf '\x0b%s\x1c\r' "$1" | nc -w 5 127.0.0.1 2575 | tr '\r' '\n' | awk -F'|' '$1 == "MSA" { print $2 }'
+  local message="$1"
+  printf '\x0b%s\x1c\r' "$message" | nc -w 5 127.0.0.1 2575 | tr '\r' '\n' | awk -F'|' '$1 == "MSA" { print $2 }'
 }
 
 # adt TRIGGER CONTROL ROW...: an ADT message from hospital E for a row.
 adt() {
-  local trigger="$1" control="$2" phone
+  local trigger="$1" control="$2"
   shift 2
-  phone="${13}"
+  local mrn="$4" given="$5" family="$6" gender="$7" birth="$8" bsn="$9" phone="${13}"
   [[ "$phone" == - ]] && phone=""
   printf 'MSH|^~\\&|ADT|HOSP_E|FERROPIX|FERROPIX|20261029120000||ADT^%s^ADT_A01|%s|P|2.5.1\rEVN|%s|20261029120000\rPID|1||%s^^^HOSPE&2.999.3.5&ISO^MR~%s^^^NLMINBIZA&2.16.840.1.113883.2.4.6.3&ISO^NNNLD||%s^%s||%s|%s|||||%s\rPV1|1|O' \
-    "$trigger" "$control" "$trigger" "$4" "$9" "$6" "$5" "${8//-/}" "$(printf '%s' "$7" | cut -c1 | tr '[:lower:]' '[:upper:]')" "$phone"
+    "$trigger" "$control" "$trigger" "$mrn" "$bsn" "$family" "$given" "${birth//-/}" "$(printf '%s' "$gender" | cut -c1 | tr '[:lower:]' '[:upper:]')" "$phone"
 }
 
 # person_of HOSPITAL NUMBER: the FerroPIX person a hospital's record belongs to.
 person_of() {
-  operator POST /search/identifier "$(jq -n --arg s "urn:oid:2.999.3.$(index "$1")" --arg v "$2" \
+  local hospital="$1" number="$2"
+  operator POST /search/identifier "$(jq -n --arg s "urn:oid:2.999.3.$(index "$hospital")" --arg v "$number" \
     '{system: $s, value: $v}')"
-  jq -er '.persons[0].id' "$WORK/answer" || fail "FerroPIX knows no person for $1 $2"
+  jq -er '.persons[0].id' "$WORK/answer" || fail "FerroPIX knows no person for $hospital $number"
 }
 
 days_from_now() {
-  date -u -v+"$1"d +%F 2>/dev/null || date -u -d "+$1 days" +%F
+  local days="$1"
+  date -u -v+"$days"d +%F 2>/dev/null || date -u -d "+$days days" +%F
 }
 
 step "feeding the FerroPIX population: four hospitals over FHIR, hospital E over HL7 v2"
@@ -111,8 +117,8 @@ status="$(call DELETE "$PIX/Patient?identifier=urn:oid:2.999.3.4%7C$removed" \
 step "the steward's work: decisions, a kept merge, a reverted merge, research pseudonyms"
 # decide KEY VERDICT [UNTIL]: decide the open candidate between a pair's records.
 decide() {
-  local a b id body candidate
-  read -r a b <<<"$(awk -F'\t' -v k="$1" '$2 == k { printf "%s %s ", $3, $4 }' seed/population.tsv |
+  local key="$1" verdict="$2" defer_until="${3:-}" a b id body candidate
+  read -r a b <<<"$(awk -F'\t' -v k="$key" '$2 == k { printf "%s %s ", $3, $4 }' seed/population.tsv |
     awk '{ print $1 "|" $2, $3 "|" $4 }')"
   a="$(person_of "${a%%|*}" "${a#*|}")"
   b="$(person_of "${b%%|*}" "${b#*|}")"
@@ -128,8 +134,8 @@ decide() {
       break
     fi
   done
-  [[ -n "$id" ]] || fail "FerroPIX holds no open candidate for pair $1"
-  body="$(jq --arg v "$2" --arg until "${3:-}" '{verdict: $v, a_version: .a.version,
+  [[ -n "$id" ]] || fail "FerroPIX holds no open candidate for pair $key"
+  body="$(jq --arg v "$verdict" --arg until "$defer_until" '{verdict: $v, a_version: .a.version,
     b_version: .b.version, reason: "Demo seed: decided by the data steward"}
     + (if $until == "" then {} else {until: $until} end)' "$WORK/answer")"
   operator POST "/candidates/$id/decide" "$body"
@@ -143,9 +149,9 @@ decide F2 defer "$(days_from_now 30)"
 
 # merge KEY: merge a pair's second person into its first; prints the merge id.
 merge() {
-  local survivor merged body
-  survivor="$(person_of a "$(awk -F'\t' -v k="$1" '$2 == k && $3 == "a" { print $4 }' seed/population.tsv)")"
-  merged="$(person_of c "$(awk -F'\t' -v k="$1" '$2 == k && $3 == "c" { print $4 }' seed/population.tsv)")"
+  local key="$1" survivor merged body
+  survivor="$(person_of a "$(awk -F'\t' -v k="$key" '$2 == k && $3 == "a" { print $4 }' seed/population.tsv)")"
+  merged="$(person_of c "$(awk -F'\t' -v k="$key" '$2 == k && $3 == "c" { print $4 }' seed/population.tsv)")"
   operator GET "/merges/preview?survivor=$survivor&merged=$merged"
   body="$(jq '{survivor: .survivor.id, survivor_version: .survivor.version, merged: .merged.id,
     merged_version: .merged.version, reason: "Demo seed: married name, same person"}' "$WORK/answer")"

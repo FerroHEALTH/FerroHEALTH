@@ -24,7 +24,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root" || exit 1
 
 files=()
-if [ "$#" -gt 0 ]; then
+if [[ "$#" -gt 0 ]]; then
   files=("$@")
 else
   while IFS= read -r tracked; do
@@ -42,7 +42,7 @@ fail=0
 checked=0
 
 for file in "${files[@]}"; do
-  [ -f "$file" ] || continue
+  [[ -f "$file" ]] || continue
   case "$file" in
     website/landing/*.html | assets/diagrams/*.svg | website/book/src/*.md) ;;
     *) continue ;;
@@ -61,7 +61,7 @@ for file in "${files[@]}"; do
     s{<[^<>]*>}{<>}g if $ENV{SVG};
     s{Business Source License 1\.1|BUSL-1\.1|Apache(?: License|-)? 2\.0|version 1\.1}{}g;
   ' "$file" | grep -nE -- "$TAG|$FHIR_RELEASE|$STANDARD_PIN" || true)"
-  [ -n "$hits" ] || continue
+  [[ -n "$hits" ]] || continue
   while IFS= read -r hit; do
     echo "no-typed-version: $file:$hit" >&2
     echo "  A version a product moves is rendered by scripts/site/render-releases.sh or lives on the product's own site." >&2
@@ -69,7 +69,7 @@ for file in "${files[@]}"; do
   done <<< "$hits"
 done
 
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   exit 1
 fi
 

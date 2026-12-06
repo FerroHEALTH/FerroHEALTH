@@ -74,25 +74,26 @@ command -v gh >/dev/null || {
 # registry serves for the tag, asked anonymously, or nothing when the tag is
 # not published.
 registry_digest() {
-  local host="$1" auth token
-  case "$1" in
-    ghcr.io) auth="https://ghcr.io/token?scope=repository:$2:pull" ;;
-    quay.io) auth="https://quay.io/v2/auth?service=quay.io&scope=repository:$2:pull" ;;
+  local host="$1" repository="$2" tag="$3" auth token
+  case "$host" in
+    ghcr.io) auth="https://ghcr.io/token?scope=repository:$repository:pull" ;;
+    quay.io) auth="https://quay.io/v2/auth?service=quay.io&scope=repository:$repository:pull" ;;
     docker.io)
       host="registry-1.docker.io"
-      auth="https://auth.docker.io/token?service=registry.docker.io&scope=repository:$2:pull"
+      auth="https://auth.docker.io/token?service=registry.docker.io&scope=repository:$repository:pull"
       ;;
     *) return 0 ;;
   esac
   token="$(curl -fs "$auth" | jq -r .token)" || return 0
   curl -sS -I -H "Authorization: Bearer $token" -H "Accept: $ACCEPT" \
-    "https://$host/v2/$2/manifests/$3" |
+    "https://$host/v2/$repository/manifests/$tag" |
     tr -d '\r' | awk 'tolower($1) == "docker-content-digest:" { print $2 }'
 }
 
 # digest NAME TAG: the digest GHCR serves for a product image's tag.
 digest() {
-  registry_digest ghcr.io "ferrohealth/$1" "$2"
+  local name="$1" tag="$2"
+  registry_digest ghcr.io "ferrohealth/$name" "$tag"
 }
 
 behind=0
@@ -150,6 +151,10 @@ for entry in "${THIRD_PARTY[@]}"; do
         tag="$(curl -fs "https://hub.docker.com/v2/repositories/$repository/tags?page_size=100&name=${old_tag%%.*}." |
           jq -r '.results[].name' | grep -E "^${old_tag%%.*}\.[0-9]+\$" | sort -V | tail -n 1)" || tag=""
         notes="https://hub.docker.com/_/${repository#library/}"
+        ;;
+      *)
+        echo "pin-images: $ref names the unknown source $source" >&2
+        exit 1
         ;;
     esac
     if [[ -z "$tag" ]]; then

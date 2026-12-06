@@ -21,20 +21,24 @@ readonly SPECIALTY_C="generic-lab-test-result covid19-infection-report"
 readonly SPECIALTY_D="international-patient-summary ereferral"
 
 facility() {
-  case "$1" in
+  local member="$1"
+  case "$member" in
     a) echo "Academisch Ziekenhuis A" ;;
     b) echo "Huisartsenpraktijk B" ;;
     c) echo "GGD en Laboratorium C" ;;
     d) echo "Polikliniek D" ;;
+    *) fail "no member $member" ;;
   esac
 }
 
 clinician() {
-  case "$1" in
+  local member="$1"
+  case "$member" in
     a) echo "Dr. M. de Vries, internist" ;;
     b) echo "J. Smit, huisarts" ;;
     c) echo "Dr. L. Bakker, arts maatschappij en gezondheid" ;;
     d) echo "Dr. S. Peters, oogarts" ;;
+    *) fail "no member $member" ;;
   esac
 }
 
@@ -50,9 +54,9 @@ done
 # with the member's facility and clinician, at TIME; vital signs take values
 # that vary with SEED.
 compose_at() {
-  local body status
-  body="$(jq --arg t "$4" --arg who "$(clinician "$1")" --arg fac "$(facility "$1")" \
-    --argjson s "${5:-0}" --arg slug "$3" '
+  local member="$1" ehr="$2" slug="$3" time="$4" seed="${5:-0}" body status
+  body="$(jq --arg t "$time" --arg who "$(clinician "$member")" --arg fac "$(facility "$member")" \
+    --argjson s "$seed" --arg slug "$slug" '
     .composer.name = $who
     | .context.start_time.value = $t
     | .context.health_care_facility = {_type: "PARTY_IDENTIFIED", name: $fac}
@@ -67,26 +71,27 @@ compose_at() {
         | .content[5].data.events[0].data.items[0].value.magnitude = (58 + ($s * 13) % 37)
         | .content[6].data.events[0].data.items[0].value.magnitude = (12 + $s % 9)
         | .content[7].data.events[0].data.items[0].value.numerator = (94 + $s % 6)
-      else . end' "$CKM/$3.example.json")"
-  status="$(call POST "$(member_url "$1")/ehr/$2/composition" -u "$CDR_USER" \
+      else . end' "$CKM/$slug.example.json")"
+  status="$(call POST "$(member_url "$member")/ehr/$ehr/composition" -u "$CDR_USER" \
     -H 'Content-Type: application/json' -H 'Prefer: return=minimal' --data-binary "$body")"
-  [[ "$status" =~ ^(201|204)$ ]] || fail "member $1 POST $3 composition answered $status"
+  [[ "$status" =~ ^(201|204)$ ]] || fail "member $member POST $slug composition answered $status"
 }
 
 # chart MEMBER EHR SEED: three vital-signs readings and the member's specialty.
 chart() {
-  local slug specialty
-  compose_at "$1" "$2" vital-signs 2026-03-11T09:15:00+01:00 "$3"
-  compose_at "$1" "$2" vital-signs 2026-06-17T10:40:00+02:00 "$(($3 + 1))"
-  compose_at "$1" "$2" vital-signs 2026-09-23T14:05:00+02:00 "$(($3 + 2))"
-  case "$1" in
+  local member="$1" ehr="$2" seed="$3" slug specialty
+  compose_at "$member" "$ehr" vital-signs 2026-03-11T09:15:00+01:00 "$seed"
+  compose_at "$member" "$ehr" vital-signs 2026-06-17T10:40:00+02:00 "$((seed + 1))"
+  compose_at "$member" "$ehr" vital-signs 2026-09-23T14:05:00+02:00 "$((seed + 2))"
+  case "$member" in
     a) specialty="$SPECIALTY_A" ;;
     b) specialty="$SPECIALTY_B" ;;
     c) specialty="$SPECIALTY_C" ;;
     d) specialty="$SPECIALTY_D" ;;
+    *) fail "no member $member" ;;
   esac
   for slug in $specialty; do
-    compose_at "$1" "$2" "$slug" 2026-09-23T15:00:00+02:00
+    compose_at "$member" "$ehr" "$slug" 2026-09-23T15:00:00+02:00
   done
 }
 

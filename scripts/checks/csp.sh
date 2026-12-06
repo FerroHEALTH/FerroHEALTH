@@ -23,7 +23,7 @@
 set -euo pipefail
 
 readonly SITE="${1:?usage: $0 SITE}"
-[ -d "$SITE" ] || { echo "csp: no such directory: $SITE" >&2; exit 1; }
+[[ -d "$SITE" ]] || { echo "csp: no such directory: $SITE" >&2; exit 1; }
 
 fail=0
 pages=0
@@ -85,13 +85,13 @@ done < <(find "$SITE" -name '*.html' | sort)
 # or @import.
 while IFS= read -r sheet; do
   hits="$(grep -nE '(url\(|@import)[[:space:]]*["'\'']?(https?:)?//' "$sheet" || true)"
-  [ -n "$hits" ] || continue
+  [[ -n "$hits" ]] || continue
   echo "csp: $sheet loads from another origin:" >&2
   echo "$hits" >&2
   fail=1
 done < <(find "$SITE" -name '*.css')
 
-if [ "$fail" -ne 0 ]; then
+if [[ "$fail" -ne 0 ]]; then
   echo "csp: FAILED" >&2
   exit 1
 fi

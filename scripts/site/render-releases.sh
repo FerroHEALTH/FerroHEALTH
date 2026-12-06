@@ -55,7 +55,7 @@ server_tag_prefix() {
   esac
 }
 
-[ -f "$FILE" ] || { echo "render-releases: no such file: $FILE" >&2; exit 1; }
+[[ -f "$FILE" ]] || { echo "render-releases: no such file: $FILE" >&2; exit 1; }
 
 # One API call. Prints the value and returns 0. Returns 44 on a 404, which is
 # an answer: the repository or the release is not there. Returns 1 when the
@@ -75,8 +75,8 @@ api() {
 # A value reaches the page as text, so anything that is not a tag or a date is
 # refused before it gets there. A tag is [A-Za-z0-9.+-] by the time it is a git
 # ref; a date is the first ten characters of an RFC 3339 timestamp.
-is_tag()  { [[ "$1" =~ ^v?[0-9A-Za-z.+-]+$ ]]; }
-is_date() { [[ "$1" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; }
+is_tag()  { local value="$1"; [[ "$value" =~ ^v?[0-9A-Za-z.+-]+$ ]]; }
+is_date() { local value="$1"; [[ "$value" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; }
 
 # Replace the text content of every element carrying MARKER="PRODUCT" with
 # VALUE, and the datetime attribute of a <time> that carries it.
@@ -118,9 +118,9 @@ for product in "${PRODUCTS[@]}" "${LIBRARIES[@]}"; do
 
   asked=$((asked + 1))
   prefix="$(server_tag_prefix "$product")"
-  if [ -n "$prefix" ]; then
+  if [[ -n "$prefix" ]]; then
     release="$(api "$repo/releases?per_page=100" "first(.[] | select((.draft or .prerelease) | not) | select(.tag_name | startswith(\"${prefix}v\"))) | [.tag_name, .published_at[0:10]] | @tsv")" && rc=0 || rc=$?
-    [ "$rc" -ne 0 ] || [ -n "$release" ] || rc=44
+    [[ "$rc" -ne 0 ]] || [[ -n "$release" ]] || rc=44
   else
     release="$(api "$repo/releases/latest" '[.tag_name, .published_at[0:10]] | @tsv')" && rc=0 || rc=$?
   fi
@@ -149,13 +149,13 @@ done
 
 # A badge's text reaches the page too, so it is held to the characters badges
 # use, which leaves no markup and no entity.
-is_badge_url()  { [[ "$1" =~ ^https://(raw\.githubusercontent\.com/FerroHEALTH/[A-Za-z]+/main|ferro[a-z]+\.eu)/[A-Za-z0-9._/-]+\.json$ ]]; }
-is_badge_text() { [[ "$1" =~ ^[[:alnum:][:space:].,:/()@+_·-]{1,160}$ ]]; }
+is_badge_url()  { local value="$1"; [[ "$value" =~ ^https://(raw\.githubusercontent\.com/FerroHEALTH/[A-Za-z]+/main|ferro[a-z]+\.eu)/[A-Za-z0-9._/-]+\.json$ ]]; }
+is_badge_text() { local value="$1"; [[ "$value" =~ ^[[:alnum:][:space:].,:/()@+_·-]{1,160}$ ]]; }
 
 while IFS= read -r url; do
   is_badge_url "$url" || { echo "render-releases: refusing badge URL '$url'" >&2; exit 1; }
   asked=$((asked + 1))
-  if ! badge="$(curl -fsSL --max-time 20 "$url" 2>/dev/null | jq -r '[.label, .message] | @tsv' 2>/dev/null)" || [ -z "$badge" ]; then
+  if ! badge="$(curl -fsSL --max-time 20 "$url" 2>/dev/null | jq -r '[.label, .message] | @tsv' 2>/dev/null)" || [[ -z "$badge" ]]; then
     echo "render-releases: badge $url is not reported; its fallback stands." >&2
     continue
   fi
@@ -170,7 +170,7 @@ while IFS= read -r url; do
   echo "render-releases: badge $label: $message"
 done < <(grep -oE 'data-badge(-label)?="[^"]*"' "$FILE" | sed -E 's/^[^"]*"//; s/"$//' | sort -u)
 
-if [ "$answered" -eq "$asked" ]; then
+if [[ "$answered" -eq "$asked" ]]; then
   echo "render-releases: every figure rendered into $FILE."
 else
   echo "render-releases: $answered of $asked answers rendered into $FILE; the rest keep the committed fallback." >&2

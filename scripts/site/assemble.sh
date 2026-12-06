@@ -56,7 +56,7 @@ if ! command -v mdbook >/dev/null 2>&1; then
   exit 1
 fi
 mdbook_seen="$(mdbook --version)"
-if [ "$mdbook_seen" != "mdbook v$MDBOOK_VERSION" ]; then
+if [[ "$mdbook_seen" != "mdbook v$MDBOOK_VERSION" ]]; then
   echo "assemble: found $mdbook_seen, but the book is pinned to mdbook v$MDBOOK_VERSION (scripts/site/toolchain.sh)" >&2
   exit 1
 fi

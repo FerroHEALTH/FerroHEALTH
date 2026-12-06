@@ -29,13 +29,14 @@ read -r -a compose_cmd <<<"${COMPOSE:-docker compose}"
 
 # product SERVICE: the product a service runs, as the failure line names it.
 product() {
-  case "$1" in
+  local service="$1"
+  case "$service" in
     ferroehr*) echo FerroEHR ;;
     ferroterm*) echo FerroTERM ;;
     ferrobridge*) echo FerroBRIDGE ;;
     ferrofed*) echo FerroFED ;;
     ferropix*) echo FerroPIX ;;
-    *) echo "$1" ;;
+    *) echo "$service" ;;
   esac
 }
 

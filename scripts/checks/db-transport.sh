@@ -106,6 +106,7 @@ else
   while IFS= read -r tracked; do
     case "$tracked" in
       .claude/* | scripts/checks/db-transport.sh) continue ;;
+      *) ;;
     esac
     files+=("$tracked")
   done < <(git ls-files '*.toml' '*.yaml' '*.yml' '*.sh' '*.md' '*.html' '*.json' '*.env' '*.conf' '*Dockerfile*')

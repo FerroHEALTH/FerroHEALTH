@@ -23,10 +23,11 @@
 # does through the published port. A development issuer, NOT for anything real.
 #
 # CREDENTIALS. The FerroEHR nodes run FerroEHR's quickstart Basic user
-# ferroehr / ferroehr, and FerroFED reaches them with it, as the FerroFED
-# quickstart does. FerroBRIDGE reads its CDR password, its state store URL and
-# its sealing keys from file secrets that run.sh writes under .work/, which git
-# ignores, beside FerroFED's signing key. Development credentials only.
+# `ferroehr`, and FerroFED and FerroBRIDGE reach them with it. Its password,
+# the clients' secret at the issuer and every database password are generated
+# by run.sh on every run into file secrets under .work/, which git ignores,
+# beside the keys it makes; the nodes read the password's Argon2id hash.
+# Development credentials only.
 #
 # DATABASES. Every PostgreSQL speaks TLS 1.3 alone and refuses TCP without
 # TLS, under a certificate of the development CA the db-tls service makes,
@@ -132,16 +133,23 @@ x-ferroehr-definitions: &ferroehr-definitions
   read_only: true
   restart: "no"
 
+# The script that sets a node database's role password from its file secret.
+x-ferroehr-role-password: &ferroehr-role-password
+  type: bind
+  source: ./ferroehr/20-role-password.sh
+  target: /docker-entrypoint-initdb.d/20-role-password.sh
+  read_only: true
+
 # One node's database, FerroEHR's own PostgreSQL image.
 x-ferroehr-postgres: &ferroehr-postgres
   image: ghcr.io/ferrohealth/ferroehr-postgres:5.7.0@sha256:3b7dbfce603b4ff3c8a29366655f195baf2bfeaf903a1bf1be851ba69293743a
   restart: unless-stopped
   command: *postgres-tls-command
+  # The superuser's password and the role's, which 20-role-password.sh sets,
+  # are run.sh's file secrets; each service names its own role password.
   environment:
-    # FerroEHR's quickstart development credentials.
-    POSTGRES_PASSWORD: postgres
+    POSTGRES_PASSWORD_FILE: /run/secrets/ferroehr-postgres-password
     PG_INIT_USER: ferroehr
-    PG_INIT_PASSWORD: ferroehr
     PG_INIT_DB: ferroehr
   # The entrypoint starts as root to chown the data directory and drops to
   # `postgres`, so it keeps exactly the capabilities that needs.
@@ -258,9 +266,14 @@ services:
     depends_on:
       db-tls:
         condition: service_completed_successfully
+    secrets:
+      - ferroehr-postgres-password
+      - source: ferroehr-a-db-password
+        target: ferroehr-db-password
     volumes:
       - ferroehr-a-postgres-tls:/etc/db-tls:ro
       - *postgres-hostssl-only
+      - *ferroehr-role-password
 
   ferroehr-a-definitions:
     <<: *ferroehr-definitions
@@ -268,19 +281,28 @@ services:
       ferroehr-a-postgres:
         condition: service_healthy
     environment:
-      FERROEHR__DATABASE__URL: postgres://ferroehr:ferroehr@ferroehr-a-postgres:5432/ferroehr?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt
+      FERROEHR__DATABASE__URL_FILE: /run/secrets/ferroehr-db-url
       FERROEHR_CONFIG: /etc/ferroehr/ferroehr.toml
       FERROEHR__USAGE_REPORT__ENABLED: "false"
       FERROEHR__AUTH__SCIM__PUBLIC_BASE_URL: http://127.0.0.1:8081
+    secrets:
+      - source: ferroehr-a-db-url
+        target: ferroehr-db-url
+      - cdr_password_hash
 
   ferroehr-b-postgres:
     <<: *ferroehr-postgres
     depends_on:
       db-tls:
         condition: service_completed_successfully
+    secrets:
+      - ferroehr-postgres-password
+      - source: ferroehr-b-db-password
+        target: ferroehr-db-password
     volumes:
       - ferroehr-b-postgres-tls:/etc/db-tls:ro
       - *postgres-hostssl-only
+      - *ferroehr-role-password
 
   ferroehr-b-definitions:
     <<: *ferroehr-definitions
@@ -288,10 +310,14 @@ services:
       ferroehr-b-postgres:
         condition: service_healthy
     environment:
-      FERROEHR__DATABASE__URL: postgres://ferroehr:ferroehr@ferroehr-b-postgres:5432/ferroehr?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt
+      FERROEHR__DATABASE__URL_FILE: /run/secrets/ferroehr-db-url
       FERROEHR_CONFIG: /etc/ferroehr/ferroehr.toml
       FERROEHR__USAGE_REPORT__ENABLED: "false"
       FERROEHR__AUTH__SCIM__PUBLIC_BASE_URL: http://127.0.0.1:8082
+    secrets:
+      - source: ferroehr-b-db-url
+        target: ferroehr-db-url
+      - cdr_password_hash
 
   ferroehr-a:
     <<: *ferroehr-node
@@ -303,12 +329,16 @@ services:
     ports:
       - "127.0.0.1:8081:8080"
     environment:
-      FERROEHR__DATABASE__URL: postgres://ferroehr:ferroehr@ferroehr-a-postgres:5432/ferroehr?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt
+      FERROEHR__DATABASE__URL_FILE: /run/secrets/ferroehr-db-url
       FERROEHR_CONFIG: /etc/ferroehr/ferroehr.toml
       FERROEHR__API__SYSTEM_ID: node-a.family-e2e.local
       FERROEHR__AUTH__SCIM__PUBLIC_BASE_URL: http://127.0.0.1:8081
       FERROEHR__TELEMETRY__FORMAT: json
       FERROEHR__USAGE_REPORT__ENABLED: "false"
+    secrets:
+      - source: ferroehr-a-db-url
+        target: ferroehr-db-url
+      - cdr_password_hash
 
   ferroehr-b:
     <<: *ferroehr-node
@@ -320,12 +350,16 @@ services:
     ports:
       - "127.0.0.1:8082:8080"
     environment:
-      FERROEHR__DATABASE__URL: postgres://ferroehr:ferroehr@ferroehr-b-postgres:5432/ferroehr?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt
+      FERROEHR__DATABASE__URL_FILE: /run/secrets/ferroehr-db-url
       FERROEHR_CONFIG: /etc/ferroehr/ferroehr.toml
       FERROEHR__API__SYSTEM_ID: node-b.family-e2e.local
       FERROEHR__AUTH__SCIM__PUBLIC_BASE_URL: http://127.0.0.1:8082
       FERROEHR__TELEMETRY__FORMAT: json
       FERROEHR__USAGE_REPORT__ENABLED: "false"
+    secrets:
+      - source: ferroehr-b-db-url
+        target: ferroehr-db-url
+      - cdr_password_hash
 
   # Started by run.sh once node A holds the template its mappings name: the
   # facade compiles them at boot against the templates the CDR serves.
@@ -427,6 +461,8 @@ services:
         target: /run/secrets/ferrofed/signing-key.pem
       - source: ferrofed_pix_client_secret
         target: /run/secrets/ferrofed/pix-client-secret
+      - source: cdr_password
+        target: /run/secrets/ferrofed/cdr-password
     volumes:
       - type: bind
         source: ./ferrofed/ferrofed.toml
@@ -527,9 +563,24 @@ configs:
     file: ./ferroehr/ferroehr.toml
 
 secrets:
-  # FerroEHR's quickstart password, which FerroBRIDGE sends as Basic.
+  # The Basic user's password, which FerroBRIDGE and FerroFED send, and its
+  # Argon2id hash, which the nodes check it against.
   cdr_password:
     file: ./.work/secrets/cdr_password
+  cdr_password_hash:
+    file: ./.work/secrets/cdr-password-hash
+  # The node databases: the superuser's password, each role's, and the URL
+  # each node and its definitions job connect with.
+  ferroehr-postgres-password:
+    file: ./.work/secrets/ferroehr-postgres-password
+  ferroehr-a-db-password:
+    file: ./.work/secrets/ferroehr-a-db-password
+  ferroehr-b-db-password:
+    file: ./.work/secrets/ferroehr-b-db-password
+  ferroehr-a-db-url:
+    file: ./.work/secrets/ferroehr-a-db-url
+  ferroehr-b-db-url:
+    file: ./.work/secrets/ferroehr-b-db-url
   # FerroBRIDGE's state store: the URL it connects with, the password the
   # database is created with, and the keys it seals and digests under.
   ferrobridge-state-url:

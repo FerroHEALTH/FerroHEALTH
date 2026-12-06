@@ -271,6 +271,8 @@ always.
   publishes.
 - `.claude/rules/issue-workflow.md`: the tracker loop, the type, priority and
   effort fields, the labels, and branches.
+- `.claude/rules/ai-code-review.md`: SonarQube Cloud as an advisory second
+  opinion, how this repository is analysed, and how a finding is dismissed.
 - `.claude/memory/`: the owner's standing decisions, indexed in
   `MEMORY.md`. `family-architecture.md` is a verbatim copy of the family
   architecture every product repository carries; the page, the book and the

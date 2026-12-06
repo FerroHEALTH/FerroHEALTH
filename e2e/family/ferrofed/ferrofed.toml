@@ -42,14 +42,14 @@ mapping = "iua"
 key_file = "/run/secrets/ferrofed/signing-key.pem"
 jwks_uri = "http://localhost:8080/.well-known/jwks.json"
 
-# FerroEHR's quickstart user, as the FerroFED quickstart sends it.
+# FerroEHR's quickstart user; the password is run.sh's file secret.
 [credentials."node-a-query".credentials]
 user = "ferroehr"
-password = "ferroehr"
+password_file = "/run/secrets/ferrofed/cdr-password"
 
 [credentials."node-b-query".credentials]
 user = "ferroehr"
-password = "ferroehr"
+password_file = "/run/secrets/ferrofed/cdr-password"
 
 # FerroPIX, reached over loopback in the issuer's network namespace. Each
 # node maps to the domain its ehr_ids are fed in.

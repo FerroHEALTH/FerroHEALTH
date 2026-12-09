@@ -45,3 +45,5 @@
 - [Fix-first cadence](fix-first-cadence.md): an issue filed while working a unit is fixed before the next unit starts; never weaken a test
 - [Lean comments, no history](lean-comments-no-history.md): comments rare and short, describing only the current code; a changed comment is rewritten whole, never extended with the old way; owner hard rule 2026-11-23
 - [Family memories in every repo](family-memories-every-repo.md): a family-wide owner rule goes into every FerroHEALTH repo's `.claude/memory` through a merged PR; owner 2026-11-23
+- [Every measure a badge](every-measure-a-badge.md): every conformance measurement shows as a generated README badge held by CI, short label and count, minimal text around the badges; owner 2026-11-27
+- [Badge icons](badge-icons.md): every README badge shows an icon and a label from the family vocabulary (githubactions, github, the scale and shield-check pictograms, rust, docsdotrs, docker, mdbook, sonarqubecloud, europeanunion, openid, the badge-logos pictograms for specifications), held by `badge_logo_readme` in CI; owner 2026-12-09

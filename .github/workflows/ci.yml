@@ -115,6 +115,12 @@ jobs:
           persist-credentials: false
       - name: No mechanical AI tells in tracked text
         run: scripts/checks/writing-style.sh
+      # Every README badge shows a logo and a label (owner 2026-12-09). No
+      # specification governs the badges: our own design.
+      - name: Every README badge carries a logo and a label
+        run: |
+          scripts/checks/readme-badges.sh --self-test
+          scripts/checks/readme-badges.sh
 
   # Vector artwork stays sharp at any size and in any theme, so a page or a
   # document that reaches for a raster while the SVG exists is a finding.

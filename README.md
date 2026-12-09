@@ -15,12 +15,12 @@
 [![Pages](https://img.shields.io/github/actions/workflow/status/FerroHEALTH/FerroHEALTH/pages.yml?branch=main&logo=githubactions&logoColor=white&label=pages)](https://github.com/FerroHEALTH/FerroHEALTH/actions/workflows/pages.yml)
 [![Website](https://img.shields.io/badge/website-ferrohealth.eu-3F6070?logo=googlechrome&logoColor=white)](https://ferrohealth.eu/)
 [![Docs](https://img.shields.io/badge/docs-family%20book-3F6070?logo=mdbook)](https://ferrohealth.eu/docs/)
-[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue?logo=apache)](LICENSE)
-[![Brand: all rights reserved](https://img.shields.io/badge/Brand-all%20rights%20reserved-lightgrey)](TRADEMARKS.md)
+[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTEyIDN2MThNNyAyMWgxME00IDdoMTZNNCA3TDEgMTRhMyAzIDAgMCAwIDYgMFpNMjAgN2wtMyA3YTMgMyAwIDAgMCA2IDBaIi8%2BPC9zdmc%2B)](LICENSE)
+[![Brand: all rights reserved](https://img.shields.io/badge/Brand-all%20rights%20reserved-lightgrey?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTEyIDN2MThNNyAyMWgxME00IDdoMTZNNCA3TDEgMTRhMyAzIDAgMCAwIDYgMFpNMjAgN2wtMyA3YTMgMyAwIDAgMCA2IDBaIi8%2BPC9zdmc%2B)](TRADEMARKS.md)
 
 **Conformance and compliance**<br>
-[![EHDS](https://img.shields.io/badge/EHDS-EHR%20system-blue?logo=europeanunion)](https://ferrohealth.eu/docs/ehds/intended-purpose.html)
-[![CRA](https://img.shields.io/badge/CRA-manufacturer%20policy-blue?logo=europeanunion)](https://ferrohealth.eu/docs/cra.html)
+[![EHDS](https://img.shields.io/badge/EHDS-EHR%20system-blue?logo=europeanunion&labelColor=003399&logoColor=FFCC00)](https://ferrohealth.eu/docs/ehds/intended-purpose.html)
+[![CRA](https://img.shields.io/badge/CRA-manufacturer%20policy-blue?logo=europeanunion&labelColor=003399&logoColor=FFCC00)](https://ferrohealth.eu/docs/cra.html)
 
 </div>
 

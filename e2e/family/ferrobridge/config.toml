@@ -29,10 +29,10 @@ directory = "/etc/ferrobridge/mappings"
 
 # The bridge's own state, the facade's identity map among it, in its
 # PostgreSQL database on the compose network, over TLS verified against the
-# lane's database CA. The keys are development keys.
+# lane's database CA, which the URL names in sslrootcert. The keys are
+# development keys.
 [state]
 url_file = "/run/secrets/ferrobridge-state-url"
-tls_ca_file = "/etc/db-ca/ca.crt"
 
 [state.seal]
 lookup_key_file = "/run/secrets/ferrobridge-lookup-key"

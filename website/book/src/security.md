@@ -1,6 +1,6 @@
 # Security
 
-Revised 2026-11-26.
+Revised 2026-12-09.
 
 This page is the vulnerability-handling policy of Cadasto B.V., the
 manufacturer of every FerroHEALTH product: how to report a vulnerability,
@@ -265,6 +265,7 @@ for that product until it links this page in place of its own text.
 | [FerroAUDIT](https://github.com/FerroHEALTH/FerroAUDIT/blob/main/SECURITY.md) | private reporting, or email to security@cadasto.com | about 5 business days, then about 10, best effort | the family targets | the newest release only; fixes published for at least five years after each release, with the end month in each release's notes | yes, where technically feasible | not stated |
 | [FerroSMART](https://github.com/FerroHEALTH/FerroSMART/blob/main/SECURITY.md) | private reporting, or email to security@cadasto.com | about 5 business days, then about 10, best effort | the family targets | the newest release only; fixes published for at least five years after each release, with the end month in each release's notes | yes, where technically feasible | not stated |
 | [FerroUI](https://github.com/FerroHEALTH/FerroUI/blob/main/SECURITY.md) | private reporting, or email to security@cadasto.com | about 5 business days, then about 10, best effort | the family targets | the newest release only; fixes published for at least five years after each release, with the end month in each release's notes | yes, where technically feasible | not stated |
+| [FerroTASK](https://github.com/FerroHEALTH/FerroTASK/blob/main/SECURITY.md) | private reporting, or email to security@cadasto.com | about 5 business days, then about 10, best effort | the family targets | no release yet; from the first release, the newest release only, with fixes published for at least five years after each release and the end month in each release's notes | yes, where technically feasible | not stated |
 | [FerroFORMS](https://github.com/FerroHEALTH/FerroFORMS/blob/main/SECURITY.md) | private reporting, or the maintainer's GitHub profile to agree a channel | about 5 business days, then about 10, best effort | not stated | the latest release only, no end date | not stated | not stated |
 
 FerroEHR, FerroFED, FerroTERM, FerroBRIDGE, FerroPIX, FerroSMART, FerroAUDIT

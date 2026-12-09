@@ -111,7 +111,8 @@ in step.
 - `.github/workflows/`: `ci.yml` (workflows, shell, prose, versions),
   `pages.yml` (assemble, check, deploy from main every six hours and on push),
   `refresh.yml` (re-render the committed fallbacks, move the family lane's
-  pins, open one pull request, auto-merge), `family-e2e.yml` (the family
+  pins, open one pull request, auto-merge once a maintainer approves its
+  held runs), `family-e2e.yml` (the family
   end-to-end lane, which `ci.yml` calls for a change that reaches it, with one
   issue for a red run outside a pull request) and
   `pin-freshness.yml` (one issue per product image pin behind its latest
@@ -176,8 +177,9 @@ and narrow.
   own CI badge behind a `data-badge` and `data-badge-label` marker, and the
   section never says certified, compliant, conformant or ready
   (`.claude/rules/site.md`). The committed value is real, and
-  `.github/workflows/refresh.yml` moves it through an auto-merged pull request
-  when a product releases. `scripts/checks/no-typed-version.sh` fails the build
+  `.github/workflows/refresh.yml` moves it through a pull request that
+  auto-merges once a maintainer approves its held runs, when a product
+  releases. `scripts/checks/no-typed-version.sh` fails the build
   on a version outside a marker, in the page and the diagram.
 - **A planned product is a dashed card, and says only what it is for.** It
   names the product, the job and the intended standards, links its repository

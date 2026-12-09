@@ -60,8 +60,13 @@ every product image check the configuration the lane and the demo give it
 a file changed, resets `chore/refresh-release-fallbacks` to the main commit it
 rendered against and commits there through the GraphQL `createCommitOnBranch`
 mutation, opens or updates one pull request, dispatches `ci.yml` and
-`pages.yml` onto that branch (a pull request the workflow token opens starts no
-run of its own), and enables auto-merge. GitHub signs both the API commit and
+`pages.yml` onto that branch, and enables auto-merge. The pull request's own
+`pull_request` runs of CI and Pages start at `action_required`, because the
+repository's Actions approval policy counts their actor, `github-actions[bot]`,
+as a first-time contributor. Those held runs are the pull request's checks, and
+the dispatched runs do not count for it, so the pull request merges only after
+a maintainer approves the held runs and they pass; the dispatched runs give the
+verdict on the commit beforehand. GitHub signs both the API commit and
 the squash merge, which satisfies the ruleset's signature rule; a `git commit`
 pushed from the runner is unsigned and leaves the pull request blocked. Nothing in it
 needs a secret beyond the workflow token.

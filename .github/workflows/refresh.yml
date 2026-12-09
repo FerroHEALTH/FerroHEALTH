@@ -15,13 +15,16 @@
 # on it. A configuration a moved pin refuses is named in the pull request,
 # whose family lane then fails on it.
 #
-# A pull request opened with the workflow token starts no workflow run of its
-# own: GitHub withholds those so a workflow cannot trigger itself. The two
-# required checks are dispatched onto the branch by hand instead, because
-# workflow_dispatch is the one event the token may raise. A dispatched CI run
-# carries the family lane, so `conclusion` waits on it. A check attaches to
-# the commit it ran on, which is where the ruleset reads it from, so auto-merge
-# fires when both pass. The branch commit is made through the GraphQL
+# A pull request the workflow token opens or pushes to starts its own
+# pull_request runs of CI and Pages, and the repository's Actions approval
+# policy holds them at action_required: their actor, github-actions[bot],
+# counts as a first-time contributor. The pull request's checks are those
+# held runs, so it merges, by the auto-merge enabled below, only after a
+# maintainer approves them and they pass. The two workflows are also
+# dispatched onto the branch, the one event the token may raise, so the
+# commit carries CI's verdict, the family lane included, and the site's
+# before anyone approves; those dispatched checks do not count for the pull
+# request. The branch commit is made through the GraphQL
 # createCommitOnBranch mutation, and the squash merge is a new commit, so both
 # are signed by GitHub, which is what the ruleset's signature rule asks.
 name: Refresh
@@ -163,7 +166,7 @@ jobs:
               echo "Every product image accepts the configuration the lane and the demo give it (\`config check\`)."
               echo
             fi
-            echo "Opened by the Refresh workflow ($RUN_URL). The required checks are dispatched onto this branch and auto-merge is enabled, so it merges by itself when they pass."
+            echo "Opened by the Refresh workflow ($RUN_URL). CI and Pages are dispatched onto this branch, so its commit carries their verdict. This pull request's own CI and Pages runs wait for a maintainer to approve them, because the Actions approval policy holds runs whose actor is \`github-actions[bot]\`. Auto-merge is enabled, so it merges once they are approved and pass."
           } > pr.md
           number="$(gh pr list --repo "$REPO" --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
           if [ -z "$number" ]; then
@@ -174,7 +177,7 @@ jobs:
           fi
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
-      - name: Run the required checks on the branch
+      - name: Run CI and Pages on the branch
         if: steps.diff.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}

@@ -247,12 +247,12 @@ pix_password="$(openssl rand -hex 16)"
 printf '%s' "$pix_password" >"$WORK/secrets/ferropix-db-password"
 printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
   "$pix_password" >"$WORK/secrets/ferropix-db-url"
-# FerroBRIDGE's state store, whose CA ferrobridge/config.toml names in
-# [state] tls_ca_file, and its sealing and lookup keys; the store starts
-# empty on every run.
+# FerroBRIDGE's state store, whose URL names the database CA in
+# sslrootcert, and its sealing and lookup keys; the store starts empty on
+# every run.
 bridge_password="$(openssl rand -hex 16)"
 printf '%s' "$bridge_password" >"$WORK/secrets/ferrobridge-state-password"
-printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=verify-full' \
+printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
   "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"

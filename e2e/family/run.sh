@@ -249,14 +249,14 @@ openssl rand -base64 32 >"$WORK/secrets/ferropix-data-key"
 openssl rand -hex 16 | tr -d '\n' >"$WORK/secrets/ferropix-postgres-password"
 pix_password="$(openssl rand -hex 16)"
 printf '%s' "$pix_password" >"$WORK/secrets/ferropix-db-password"
-# Every database URL verifies the server against the CA db-tls makes.
-# FerroBRIDGE reads that CA from [state] tls_ca_file in its config.toml.
+# Every database URL verifies the server against the CA db-tls makes,
+# named in its sslrootcert.
 printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
   "$pix_password" >"$WORK/secrets/ferropix-db-url"
 # FerroBRIDGE's state store and its development sealing and lookup keys.
 bridge_password="$(openssl rand -hex 16)"
 printf '%s' "$bridge_password" >"$WORK/secrets/ferrobridge-state-password"
-printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=verify-full' \
+printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
   "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"

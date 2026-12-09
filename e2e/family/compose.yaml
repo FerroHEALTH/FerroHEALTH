@@ -174,7 +174,7 @@ x-ferroehr-postgres: &ferroehr-postgres
 services:
   issuer:
     <<: *hardened
-    image: ghcr.io/navikt/mock-oauth2-server:7.0.2@sha256:95966a61e512c003daa3c884623665c2bbf04f46f85ce97d7ee659384d804202
+    image: ghcr.io/navikt/mock-oauth2-server:8.0.1@sha256:f497ebdcebb1d63f23c38085549335824b67b833572e948110effa95948ce898
     restart: unless-stopped
     ports:
       - "127.0.0.1:8180:8180"
@@ -214,7 +214,7 @@ services:
 
   ferroterm:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferroterm:0.5.0@sha256:1ccf92801d0b2c9a6b92bb7493110d2f250c3121addd9af0e554975f11dc996d
+    image: ghcr.io/ferrohealth/ferroterm:0.6.0@sha256:fb1023473d8c5241c1738dbbd97fc12ea7517ae96965f886875c57418ba6d03b
     restart: unless-stopped
     ports:
       - "127.0.0.1:8083:8080"
@@ -365,7 +365,7 @@ services:
   # facade compiles them at boot against the templates the CDR serves.
   ferrobridge:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrobridge:0.0.32@sha256:f747a68c50559a5daa089a26d90a2422295e9054045ae195c5c362cae2b263a6
+    image: ghcr.io/ferrohealth/ferrobridge:0.0.35@sha256:7521bca1b2d28f8de7c76356f5eefb42ad4e9b7822ae7b5c00308d0a7843ed46
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
@@ -439,7 +439,7 @@ services:
 
   ferrofed:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrofed:0.0.24@sha256:a347177592276bcfd25706d89c47db339adc514c7fe9d654e95097802bf0f2fc
+    image: ghcr.io/ferrohealth/ferrofed:0.0.25@sha256:1f671224f63e29992fa22f419f888a1c8044c7e7a4e6b1b949e93a9e8975b6a5
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
@@ -485,7 +485,7 @@ services:
   # are file secrets run.sh writes under .work/.
   ferropix:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferropix:0.0.58@sha256:fdc57337f191b4c001df90116eae0806c8d04dd870864e569630f9e0077df722
+    image: ghcr.io/ferrohealth/ferropix:0.0.62@sha256:32fdd4329693a462f28c1c8ab6c77de5507af5b5c9b5708c54a0870dfc1b6716
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:

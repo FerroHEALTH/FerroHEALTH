@@ -115,8 +115,11 @@ jobs:
           git diff --cached --name-only --diff-filter=D -z -- website/landing/index.html e2e/family demo/compose.yaml \
             | jq -Rs 'split("\u0000") | map(select(length > 0))' > deletions.json
           : > contents.jsonl
+          # The encoded file goes through a file: the page's base64 is longer
+          # than Linux lets one command-line argument be.
           while IFS= read -r path; do
-            jq -n --arg path "$path" --arg contents "$(base64 -w0 < "$path")" \
+            base64 -w0 < "$path" > contents.b64
+            jq -n --arg path "$path" --rawfile contents contents.b64 \
               '{path: $path, contents: $contents}' >> contents.jsonl
           done < <(jq -r '.[]' additions.json)
           # A commit created through createCommitOnBranch is signed by GitHub,

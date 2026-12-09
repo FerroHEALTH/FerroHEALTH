@@ -150,7 +150,7 @@ x-console: &console
 
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
     restart: unless-stopped
     command: ["start-dev", "--import-realm"]
     cap_drop: [ALL]
@@ -200,7 +200,7 @@ services:
   # user, so the builder may write and the server reads the result.
   ferroterm-build:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferroterm:0.5.0@sha256:1ccf92801d0b2c9a6b92bb7493110d2f250c3121addd9af0e554975f11dc996d
+    image: ghcr.io/ferrohealth/ferroterm:0.6.0@sha256:fb1023473d8c5241c1738dbbd97fc12ea7517ae96965f886875c57418ba6d03b
     profiles: [build]
     entrypoint: ["/usr/local/bin/ferroterm-build"]
     environment:
@@ -217,7 +217,7 @@ services:
 
   ferroterm:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferroterm:0.5.0@sha256:1ccf92801d0b2c9a6b92bb7493110d2f250c3121addd9af0e554975f11dc996d
+    image: ghcr.io/ferrohealth/ferroterm:0.6.0@sha256:fb1023473d8c5241c1738dbbd97fc12ea7517ae96965f886875c57418ba6d03b
     restart: unless-stopped
     depends_on:
       keycloak:
@@ -251,7 +251,7 @@ services:
 
   ferroterm-console:
     <<: *console
-    image: ghcr.io/ferrohealth/ferroterm-console:0.5.0@sha256:0ba4ad9121766ef91f3b47c98a0a25860e9f8a9f430de6fef49216197d150348
+    image: ghcr.io/ferrohealth/ferroterm-console:0.6.0@sha256:7e79f7c9254b696aae63d1cc291c057b85cb62c3a36abe853ca53f8ba050637b
     depends_on:
       ferroterm:
         condition: service_healthy
@@ -570,7 +570,7 @@ services:
 
   ferropix:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferropix:0.0.58@sha256:fdc57337f191b4c001df90116eae0806c8d04dd870864e569630f9e0077df722
+    image: ghcr.io/ferrohealth/ferropix:0.0.62@sha256:32fdd4329693a462f28c1c8ab6c77de5507af5b5c9b5708c54a0870dfc1b6716
     restart: unless-stopped
     depends_on:
       ferropix-postgres:
@@ -610,7 +610,7 @@ services:
 
   ferropix-console:
     <<: *console
-    image: ghcr.io/ferrohealth/ferropix-console:0.0.58@sha256:1127b578e55e30b0b86ce0e86b86003d6f488f02d1ebefff4e299df59c29ce2d
+    image: ghcr.io/ferrohealth/ferropix-console:0.0.62@sha256:54d7bc089580089ccf40b460268b29c7e1f2f939b916638cb5ac23ed5875c80f
     depends_on:
       ferropix:
         condition: service_healthy
@@ -628,7 +628,7 @@ services:
 
   ferrofed:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrofed:0.0.24@sha256:a347177592276bcfd25706d89c47db339adc514c7fe9d654e95097802bf0f2fc
+    image: ghcr.io/ferrohealth/ferrofed:0.0.25@sha256:1f671224f63e29992fa22f419f888a1c8044c7e7a4e6b1b949e93a9e8975b6a5
     restart: unless-stopped
     depends_on:
       ferroehr-a:
@@ -671,7 +671,7 @@ services:
 
   ferrofed-console:
     <<: *console
-    image: ghcr.io/ferrohealth/ferrofed-console:0.0.24@sha256:7b05f25a4c9d887497abc75db2895ced0cde38cecd36f916a8390dc67e34bee6
+    image: ghcr.io/ferrohealth/ferrofed-console:0.0.25@sha256:32166c746d0f78b3f1fd3cde96aa8a2aa34d3471185a552227d2ceb5f600c911
     depends_on:
       ferrofed:
         condition: service_healthy
@@ -691,7 +691,7 @@ services:
   # facade compiles its mappings at boot against the templates the CDR serves.
   ferrobridge:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrobridge:0.0.32@sha256:f747a68c50559a5daa089a26d90a2422295e9054045ae195c5c362cae2b263a6
+    image: ghcr.io/ferrohealth/ferrobridge:0.0.35@sha256:7521bca1b2d28f8de7c76356f5eefb42ad4e9b7822ae7b5c00308d0a7843ed46
     restart: unless-stopped
     depends_on:
       ferroehr-a:
@@ -765,7 +765,7 @@ services:
 
   ferrobridge-console:
     <<: *console
-    image: ghcr.io/ferrohealth/ferrobridge-console:0.0.32@sha256:ccb9c002aa6006bab4796bd7775910a4e9b4821ace65b26a7c3ec1328bbaccde
+    image: ghcr.io/ferrohealth/ferrobridge-console:0.0.35@sha256:e0418080199d6aae49e2a7ea9acd87c611bd0ea5e2d475f28671fb8f64fb15d7
     depends_on:
       ferrobridge:
         condition: service_healthy

@@ -214,7 +214,7 @@ services:
 
   ferroterm:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferroterm:0.6.0@sha256:fb1023473d8c5241c1738dbbd97fc12ea7517ae96965f886875c57418ba6d03b
+    image: ghcr.io/ferrohealth/ferroterm:0.6.1@sha256:897217b3df592cac626d2d69346e02d30bdb48fc499e8a393c43485bc6337578
     restart: unless-stopped
     ports:
       - "127.0.0.1:8083:8080"
@@ -365,7 +365,7 @@ services:
   # facade compiles them at boot against the templates the CDR serves.
   ferrobridge:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrobridge:0.0.35@sha256:7521bca1b2d28f8de7c76356f5eefb42ad4e9b7822ae7b5c00308d0a7843ed46
+    image: ghcr.io/ferrohealth/ferrobridge:0.0.36@sha256:5381a4b7e8f536a657906139512db33f06581c1688cf731bd0dcde4f22c74392
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
@@ -439,7 +439,7 @@ services:
 
   ferrofed:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrofed:0.0.25@sha256:1f671224f63e29992fa22f419f888a1c8044c7e7a4e6b1b949e93a9e8975b6a5
+    image: ghcr.io/ferrohealth/ferrofed:0.0.26@sha256:92f38bb85b9afb4e19aa10287c5d0dab92d101022aae91465d7527ad77a7d346
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:

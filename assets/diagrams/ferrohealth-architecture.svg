@@ -11,7 +11,7 @@
      called or written to. The band under the frame is the shared libraries. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1608" viewBox="0 0 1200 804" role="img" aria-labelledby="title desc">
   <title id="title">What calls what across the FerroHEALTH family</title>
-  <desc id="desc">Six products reach each other only over published protocols. FerroEHR, the openEHR CDR, is reached over the openEHR ITS-REST API and AQL, which any application can call directly, and it validates coded values against FerroTERM, the FHIR terminology server, as a client. FerroBRIDGE reads FerroEHR over ITS-REST, calls FerroTERM to look up and translate codes, exchanges resources with HL7 FHIR over its FHIR face in both directions, receives clinical HL7 Version 2 messages over MLLP, and writes typed rows into an OMOP Common Data Model database over SQL. FerroFORMS, the form builder, is paused and drawn in grey: a clinician uses it in a browser, and it expands value sets against FerroTERM and commits compositions to FerroEHR over ITS-REST. Three services frame the data path: FerroPIX, the Master Patient Index, owns identity and the IHE profiles, and FerroEHR is to look the subject of each EHR up there as a client over PIXm and PDQm; applications send FerroFED, the federation gateway, an ordinary AQL query, and it asks FerroPIX where the record is, then dispatches the query to FerroEHR and to other organisations' openEHR CDRs as federation nodes; and FerroTASK, the planned task planning and decision support server, drawn dashed, reads FerroEHR over ITS-REST and AQL and commits the state of each plan back to it. FerroSMART, the SMART App Launch authorization server, issues access tokens with the launch context behind the deployment's own sign-in, and each server checks the tokens it is handed through FerroSMART's ferrohealth-smart crate, against FerroSMART or any other authorization server the deployment names. A frame around the eight marks one FerroHEALTH instance serving one tenant; clinicians, applications, FHIR, HL7 Version 2 senders, OMOP and other organisations sit outside it. Under the frame, a band holds the three shared libraries the products are built from, which never run on their own: FerroAUDIT writes the audit trail and the EHDS access record, FerroUI holds the components of the operator consoles, every one of them server-rendered, and FerroSYS holds the system plumbing every product shares, from secrets and configuration to telemetry, health, the HTTP stack and the usage report.</desc>
+  <desc id="desc">Seven products reach each other only over published protocols. FerroEHR, the openEHR CDR, is reached over the openEHR ITS-REST API and AQL, which any application can call directly, and it validates coded values against FerroTERM, the FHIR terminology server, as a client. FerroBRIDGE reads FerroEHR over ITS-REST, calls FerroTERM to look up and translate codes, exchanges resources with HL7 FHIR over its FHIR face in both directions, receives clinical HL7 Version 2 messages over MLLP, and writes typed rows into an OMOP Common Data Model database over SQL. FerroFORMS, the form builder, is paused and drawn in grey: a clinician uses it in a browser, and it expands value sets against FerroTERM and commits compositions to FerroEHR over ITS-REST. Three services frame the data path: FerroPIX, the Master Patient Index, owns identity and the IHE profiles, and FerroEHR is to look the subject of each EHR up there as a client over PIXm and PDQm; applications send FerroFED, the federation gateway, an ordinary AQL query, and it asks FerroPIX where the record is, then dispatches the query to FerroEHR and to other organisations' openEHR CDRs as federation nodes; and FerroTASK, the task planning and decision support server, answers applications over CDS Hooks, reads FerroEHR over ITS-REST and AQL, and commits the result of each plan and decision back to it. FerroSMART, the SMART App Launch authorization server, issues access tokens with the launch context behind the deployment's own sign-in, and each server checks the tokens it is handed through FerroSMART's ferrohealth-smart crate, against FerroSMART or any other authorization server the deployment names. A frame around the eight marks one FerroHEALTH instance serving one tenant; clinicians, applications, FHIR, HL7 Version 2 senders, OMOP and other organisations sit outside it. Under the frame, a band holds the three shared libraries the products are built from, which never run on their own: FerroAUDIT writes the audit trail and the EHDS access record, FerroUI holds the components of the operator consoles, every one of them server-rendered, and FerroSYS holds the system plumbing every product shares, from secrets and configuration to telemetry, health, the HTTP stack and the usage report.</desc>
   <style>
     @media (prefers-color-scheme: dark) {
       .ground { fill: #131a26 }
@@ -25,7 +25,7 @@
       .box-smart { stroke: #fbbf24 }
       .label { fill: #eef2f7 }
       .sub, .edge-label, .legend { fill: #a4aebc }
-      .edge, .legend-sample { stroke: #a4aebc }
+      .edge { stroke: #a4aebc }
       .edge-head { fill: #a4aebc }
       .frame { stroke: #8fb6c4 }
       .frame-label { fill: #8fb6c4 }
@@ -128,15 +128,15 @@
     <text class="sub" x="782" y="528" text-anchor="middle" font-size="11.5" font-weight="600" fill="#58616e">federation gateway</text>
     <text class="sub" x="782" y="546" text-anchor="middle" font-size="11.5" font-weight="600" fill="#58616e">one query, every node</text>
 
-    <!-- Task Planning and GDL2 both read the patient's data by archetype path, so
-         FerroTASK is a client of the CDR and keeps no record of its own: it reads
-         what has happened and commits the state of the plan. It sits in the row of
+    <!-- FerroHEALTH's Task Planning and CDS drafts both read the patient's data by
+         archetype path, so FerroTASK is a client of the CDR and keeps no record of its
+         own: it reads what has happened and commits each result. It sits in the row of
          the other services around the data path, at the same size as FerroPIX and
          FerroFED. -->
-    <rect class="box box-task" x="206" y="476" width="168" height="88" rx="10" fill="#ffffff" stroke="#065f46" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <rect class="box box-task" x="206" y="476" width="168" height="88" rx="10" fill="#ffffff" stroke="#065f46" stroke-width="1.5"/>
     <text class="label tag-task" x="290" y="506" text-anchor="middle" font-size="15" font-weight="700" fill="#065f46">FerroTASK</text>
-    <text class="sub" x="290" y="528" text-anchor="middle" font-size="11.5" font-weight="600" fill="#58616e">task plans</text>
-    <text class="sub" x="290" y="546" text-anchor="middle" font-size="11.5" font-weight="600" fill="#58616e">GDL2 guidelines</text>
+    <text class="sub" x="290" y="528" text-anchor="middle" font-size="11.5" font-weight="600" fill="#58616e">work plans</text>
+    <text class="sub" x="290" y="546" text-anchor="middle" font-size="11.5" font-weight="600" fill="#58616e">decision modules</text>
 
     <!-- Level with the gateway, because FerroFED is the only path to them. -->
     <rect class="box" x="1000" y="492" width="190" height="56" rx="10" fill="#ffffff" stroke="#dde3eb" stroke-width="1.5"/>
@@ -246,10 +246,10 @@
     <path class="edge-head" d="M620 540 l9 -5.5 v11 z" fill="#58616e"/>
     <text class="edge-label" x="655" y="531" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#58616e">PIXm</text>
 
-    <!-- A task plan and a guideline read the record and commit back to it, over
+    <!-- A work plan and a decision module read the record and commit back to it, over
          the same API any client uses. The line climbs from the services' row into
          the CDR's lower edge, left of the index's lookup and clear of every other line. -->
-    <path class="edge" d="M320 476 V416 H500 V296" fill="none" stroke="#58616e" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <path class="edge" d="M320 476 V416 H500 V296" fill="none" stroke="#58616e" stroke-width="1.6"/>
     <path class="edge-head" d="M500 284 l-5.5 9 h11 z" fill="#58616e"/>
     <text class="edge-label" x="410" y="405" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#58616e">ITS-REST, AQL</text>
 
@@ -267,8 +267,15 @@
     <path class="edge-head" d="M782 564 l-5.5 9 h11 z" fill="#58616e"/>
     <text class="edge-label" x="600" y="587" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#58616e">ITS-REST, AQL</text>
 
-    <rect class="legend-sample" x="206" y="780" width="22" height="12" rx="3" fill="none" stroke="#58616e" stroke-width="1.5" stroke-dasharray="6 4"/>
-    <text class="legend" x="236" y="792" font-size="11" font-weight="600" fill="#58616e">A dashed outline is a server not running yet, and a dashed line a call into one.</text>
+    <!-- An EPD asks the decision service at decision time over CDS Hooks, and a
+         worklist calls FerroTASK's REST API on the ITS-REST binding. The line drops
+         inside the federation call's corridor and meets nothing. -->
+    <path class="edge" d="M100 356 V520 H194" fill="none" stroke="#58616e" stroke-width="1.6"/>
+    <path class="edge-head" d="M206 520 l-9 -5.5 v11 z" fill="#58616e"/>
+    <text class="edge-label" x="136" y="511" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#58616e">CDS Hooks</text>
+
+    <rect class="box-paused" x="206" y="780" width="22" height="12" rx="3" fill="#eef1f5" stroke="#a9b2bf" stroke-width="1.5"/>
+    <text class="legend" x="236" y="792" font-size="11" font-weight="600" fill="#58616e">A grey box is a product whose development is paused.</text>
 
   </g>
 </svg>

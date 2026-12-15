@@ -32,9 +32,9 @@ beyond that script and the pinned mdbook, no runtime dependency.
   and never the SVG. `assets/diagrams/README.md` carries the conventions and
   the raster command.
 - **A planned product says what it is for, and its one status is rendered.**
-  FerroTASK has a name, a domain and a repository
-  with its licence and brand, and no release. It is a dashed
-  card in the products section with the product's job, the standards it
+  No product is planned today. A planned product is one with a name, a
+  domain and a repository with its licence and brand, and no release. It is a
+  dashed card in the products section with the product's job, the standards it
   intends to speak, a GitHub link, the domain as text (linked only once it
   serves a page) and a `data-repo` badge that `scripts/site/render-releases.sh`
   fills: "code moved <day>" from the last push, "no repository yet" from a
@@ -47,7 +47,9 @@ beyond that script and the pinned mdbook, no runtime dependency.
   linked now that `ferropix.eu` serves one. FerroSMART made the same move
   once its server was released. Its repository also releases its crates by
   their own tags, so `render-releases.sh` reads its release from the
-  server's `ferrosmart-v*` tags and shows it without the prefix.
+  server's `ferrosmart-v*` tags and shows it without the prefix. FerroTASK
+  made the move with its first release; `ferrotask.eu` serves no page yet,
+  so its card shows the domain as text and links its repository.
 - **A shared library is never a product.** FerroAUDIT, FerroUI and FerroSYS
   are crates the products compile in, and none of them runs on its own. They
   have their own section (`#libraries`), cards in the parent's steel
@@ -71,7 +73,7 @@ beyond that script and the pinned mdbook, no runtime dependency.
 - **FerroFORMS is paused, and listed.** The owner holds `ferroforms.eu` and the
   page keeps its card, its row and its licence link. Where the page or the
   book describes its status, it says the product is paused; it is never
-  counted among the six products and never removed.
+  counted among the seven products and never removed.
 - **No hand-typed version, and no hand-typed status.** A fact a product moves
   carries a marker (`data-rel`, `data-rel-date`, `data-pushed`) and is filled by `scripts/site/render-releases.sh` from that
   product's repository: the latest release, its date, and the last push. The

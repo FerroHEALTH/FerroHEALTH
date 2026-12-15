@@ -1,6 +1,6 @@
 # FerroHEALTH documentation
 
-Revised 2026-12-05.
+Revised 2026-12-15.
 
 This book holds what is true for every FerroHEALTH product: who makes them,
 how a vulnerability or a complaint reaches the manufacturer, what the
@@ -16,7 +16,7 @@ once.
 
 ## The products
 
-The family is six products, each its own server and repository, reaching
+The family is seven products, each its own server and repository, reaching
 the others only over published protocols.
 [How the products fit together](architecture.md) says who owns what.
 
@@ -28,17 +28,11 @@ the others only over published protocols.
 | FerroPIX | The Master Patient Index, with the IHE identity profiles; it also publishes its identity crates | <https://ferropix.eu/docs/> | [FerroHEALTH/FerroPIX](https://github.com/FerroHEALTH/FerroPIX) |
 | FerroTERM | The HL7 FHIR terminology server | <https://ferroterm.eu/docs/> | [FerroHEALTH/FerroTERM](https://github.com/FerroHEALTH/FerroTERM) |
 | FerroSMART | The SMART App Launch 2.x authorization server; it also publishes the crates every product checks its callers with | <https://ferrosmart.eu/docs/> | [FerroHEALTH/FerroSMART](https://github.com/FerroHEALTH/FerroSMART) |
+| FerroTASK | Task planning and decision support over openEHR: work plans written to FerroHEALTH's Task Planning draft and decision modules to its CDS draft, with CDS Hooks for an EPD | <https://github.com/FerroHEALTH/FerroTASK/tree/main/docs> | [FerroHEALTH/FerroTASK](https://github.com/FerroHEALTH/FerroTASK) |
 
 FerroFORMS, an openEHR form builder and renderer, is paused. Its
 documentation stays at <https://ferroforms.eu/docs/> and its repository at
 [FerroHEALTH/FerroFORMS](https://github.com/FerroHEALTH/FerroFORMS).
-
-One more is planned. It has a repository that holds its licence and its
-brand, and no release of the product or book yet:
-
-| Planned | What it is for | Repository |
-|---|---|---|
-| FerroTASK | Task planning and decision support over openEHR | [FerroHEALTH/FerroTASK](https://github.com/FerroHEALTH/FerroTASK) |
 
 The family site, <https://ferrohealth.eu/>, shows what each product has
 released and when its code last moved.

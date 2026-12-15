@@ -1,6 +1,6 @@
 # Licensing and trademarks
 
-Revised 2026-11-26.
+Revised 2026-12-15.
 
 Every FerroHEALTH product, and every shared library the products are built
 from, is source-available under the Business Source License 1.1 (SPDX
@@ -77,12 +77,11 @@ than you and your affiliates:
 | FerroBRIDGE | maps, converts, or exchanges health data |
 | FerroFED | discovers, queries, or exchanges health records across organisations |
 | FerroPIX | resolves, cross-references, or locates patient identities or health records |
+| FerroTASK | runs clinical task plans or evaluates clinical guidelines |
 | FerroSMART | authenticates or authorises access to health data, or issues or checks tokens for it |
 | FerroAUDIT | records, sends, or stores audit records of access to health data |
 | FerroUI | operates a user interface built with it |
 | FerroSYS | operates a health-data server built with it |
-
-The planned product's licence is in its repository, linked above.
 
 ## The Change Date
 

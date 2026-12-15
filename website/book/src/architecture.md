@@ -1,8 +1,8 @@
 # How the products fit together
 
-Revised 2026-12-05.
+Revised 2026-12-15.
 
-The FerroHEALTH family is six products, each its own server, image and
+The FerroHEALTH family is seven products, each its own server, image and
 repository, and each reaches the others only over a published protocol. No
 product is a compile-time dependency of another. This page says who owns
 what, which protocol each speaks, which shared libraries they are built from,
@@ -17,6 +17,7 @@ its configuration and its pinned specification versions.
 | FerroPIX | the Master Patient Index (IHE PIX, PIXm, PDQ, PDQm, PMIR) | IHE PIXm, PDQm and PMIR, and the HL7 Version 2 identity feed and queries (ITI-8, ITI-9, ITI-21) over MLLP |
 | FerroTERM | the HL7 FHIR terminology server | the FHIR terminology operations |
 | FerroSMART | the SMART App Launch 2.x authorization server | SMART App Launch 2.x, OAuth 2.0 and OpenID Connect; every product checks its tokens through FerroSMART's `ferrohealth-smart` |
+| FerroTASK | task planning and decision support: work plans to FerroHEALTH's Task Planning draft and decision modules to its CDS draft | CDS Hooks and its REST API on the openEHR ITS-REST binding; it calls the CDR over ITS-REST and AQL |
 
 ## Each product in its own lane
 
@@ -49,10 +50,9 @@ in the FerroHEALTH repository. Select it to open it at full size.
 ## Reading the diagram
 
 The frame is one FerroHEALTH instance serving one organisation. The eight
-inside are the products, the paused and the planned one included; clinicians, applications, HL7 FHIR, HL7 Version 2
-senders, the OMOP database and other organisations sit outside it. A dashed
-outline is a server not running yet (FerroTASK is planned), and a dashed line
-is a call into one. FerroFORMS is greyed out because it is paused. The band under the frame holds
+inside are the products, the paused one included; clinicians, applications, HL7 FHIR, HL7 Version 2
+senders, the OMOP database and other organisations sit outside it. FerroFORMS
+is greyed out because it is paused. The band under the frame holds
 the shared libraries, which run inside the products and take no call.
 
 Left to right is the order data moves. The top row is the data path:
@@ -78,8 +78,12 @@ specification it speaks.
 | Applications | FerroFED | its ITS-REST and FHIR faces | one query answered from every node of a federation |
 | FerroFED | FerroPIX | IHE PIXm | who the patient is and where the records are, before it dispatches a query |
 | FerroFED | FerroEHR and other organisations' openEHR CDRs | the openEHR REST API and AQL | each node's part of the answer, merged with the node named |
+| An EPD | FerroTASK | CDS Hooks | decision-time cards from a decision module, and the feedback on them |
+| Applications | FerroTASK | its REST API on the openEHR ITS-REST binding | deploying work plans and decision modules, running them, and the worklist of tasks |
+| FerroTASK | FerroEHR | the openEHR REST API and AQL | reading what a work plan or a decision module needs, and committing each result as a contribution |
+| FerroTASK | FerroTERM | the FHIR terminology API, `$validate-code` and `$subsumes` | the terminology functions inside a decision module |
 
-Two more products sit beside the table:
+Three products need more than a row:
 
 - **FerroPIX** is the Master Patient Index, and identity and the IHE identity
   profiles are its job alone. It answers IHE PIXm, PDQm and PMIR, and the
@@ -90,8 +94,21 @@ Two more products sit beside the table:
   carries can be the pseudonym FerroPIX mints. FerroPIX publishes the crates
   of the identity specifications, `ihe-iti` and `nl-generic-functions`, the
   Dutch Generic Functions, for every product to use.
-- **FerroTASK** reads FerroEHR over the openEHR REST API and AQL for task
-  plans and GDL2 guidelines, and commits the state of each plan back.
+- **FerroTASK** is the task planning and decision support server. It runs
+  work plans written to FerroHEALTH's Task Planning draft and evaluates
+  decision modules written to FerroHEALTH's CDS draft, both of which read the
+  patient's data by archetype and template path. It works against any openEHR
+  CDR and keeps no clinical record of its own: its store holds the
+  definitions, the running plans and the history of what it did. An EPD
+  reaches its decision service over HL7 CDS Hooks. Its operator console, on
+  FerroUI, has two areas: the operations area, where an operator reads the
+  running plans, the deployments and the audit of operator actions with no
+  patient data on any page, is built; the definitions area, where an author
+  writes and validates work plans and decision modules, is planned. The
+  drafts and the pins of every standard it speaks are in
+  [its repository](https://github.com/FerroHEALTH/FerroTASK/blob/main/docs/VERSIONS.md).
+  The family diagram leaves its terminology call out, because that line
+  would cross two others.
 - **FerroSMART** is the SMART App Launch 2.x authorization server. It issues access tokens with the launch context, behind the sign-in
   system the deployment already runs, which serves login only. Every product
   checks the tokens it is handed through FerroSMART's `ferrohealth-smart`
@@ -114,9 +131,9 @@ outside the instance with no edges.
 
 | Library | Crates | What it does | Who uses it |
 |---|---|---|---|
-| [FerroAUDIT](https://github.com/FerroHEALTH/FerroAUDIT) | `ihe-atna`, `ehds-logging` | The whole audit trail: the IHE ATNA Record Audit Event (ITI-20) and the Basic Audit Log Patterns (BALP), with sending, the store-and-forward spool ITI-20 asks of a sender, forwarding and retrieving; and the record of each access to electronic health data that Regulation (EU) 2025/327 asks of an EHR system | FerroEHR, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART |
-| [FerroUI](https://github.com/FerroHEALTH/FerroUI) | `ferrohealth-ui` | The one source for the user interface of every operator console: the components, the stylesheet with a theme per product, and the design. Every console built on it is server-rendered, and every action keeps a plain link or form behind it, as [its console guide](https://github.com/FerroHEALTH/FerroUI/blob/main/docs/consoles.md) describes | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART |
-| [FerroSYS](https://github.com/FerroHEALTH/FerroSYS) | `ferrohealth-*` crates, listed in its README | The system plumbing every product shares: secrets and redaction, configuration, logging and OpenTelemetry, health, the HTTP stack and its drain, the usage report, the performance gate and post-quantum OpenPGP signatures. It is a set of crates like FerroAUDIT, never a control plane or a central service. Every crate is published on crates.io on its own release line, and [the FerroSYS releases](https://github.com/FerroHEALTH/FerroSYS/releases) name the current version of each. | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART |
+| [FerroAUDIT](https://github.com/FerroHEALTH/FerroAUDIT) | `ihe-atna`, `ehds-logging` | The whole audit trail: the IHE ATNA Record Audit Event (ITI-20) and the Basic Audit Log Patterns (BALP), with sending, the store-and-forward spool ITI-20 asks of a sender, forwarding and retrieving; and the record of each access to electronic health data that Regulation (EU) 2025/327 asks of an EHR system | FerroEHR, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK |
+| [FerroUI](https://github.com/FerroHEALTH/FerroUI) | `ferrohealth-ui` | The one source for the user interface of every operator console: the components, the stylesheet with a theme per product, and the design. Every console built on it is server-rendered, and every action keeps a plain link or form behind it, as [its console guide](https://github.com/FerroHEALTH/FerroUI/blob/main/docs/consoles.md) describes | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK |
+| [FerroSYS](https://github.com/FerroHEALTH/FerroSYS) | `ferrohealth-*` crates, listed in its README | The system plumbing every product shares: secrets and redaction, configuration, logging and OpenTelemetry, health, the HTTP stack and its drain, the usage report, the performance gate and post-quantum OpenPGP signatures. It is a set of crates like FerroAUDIT, never a control plane or a central service. Every crate is published on crates.io on its own release line, and [the FerroSYS releases](https://github.com/FerroHEALTH/FerroSYS/releases) name the current version of each. | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK |
 
 The protocol clients and models stay with the product that owns the
 protocol, and every other product uses them from there:
@@ -144,6 +161,7 @@ its configuration:
 | FerroTERM | [Installing](https://ferroterm.eu/docs/operate/install.html) |
 | FerroBRIDGE | [What FerroBRIDGE runs beside](https://ferrobridge.eu/docs/operate/deployment-shape.html) |
 | FerroFED | [The container](https://ferrofed.eu/docs/operate/container.html) |
+| FerroTASK | [Deploying FerroTASK](https://github.com/FerroHEALTH/FerroTASK/blob/main/docs/deployment.md) |
 
 Five rules hold across the family:
 
@@ -153,7 +171,8 @@ Five rules hold across the family:
 - **The record lives in the CDR.** FerroEHR holds the record. FerroBRIDGE's
   FHIR face stores nothing, and its OMOP load writes into a database outside
   it. FerroFED holds no clinical data of its own: it passes each node's answer
-  through.
+  through. FerroTASK reads the record from the CDR and commits each result
+  back to it, and its own store holds no clinical record.
 - **The products meet over published specifications.** Every edge in the
   diagram is one. FerroEHR and FerroBRIDGE meet only over the openEHR REST
   API, which is what lets them form one EHR system under the EHDS while
@@ -167,8 +186,8 @@ Five rules hold across the family:
   product, and no library, does.
 - **Audit is written once.** FerroAUDIT is the family's audit
   implementation, sending to an Audit Record Repository the deployment runs.
-  FerroEHR, FerroBRIDGE, FerroFED, FerroPIX and FerroSMART write their audit
-  trails through it, and all of them but FerroPIX their EHDS access records.
+  FerroEHR, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK write
+  their audit trails through it, and all of them but FerroPIX their EHDS access records.
   FerroBRIDGE keeps one for each access to its FHIR facade, because the openEHR REST API carries no end-user identity and
   FerroEHR's record of that access names only the bridge.
 
@@ -198,6 +217,8 @@ The patient summary FerroFED builds from both nodes, with codes
 translated through FerroTERM, joins once the FerroFED and FerroPIX releases
 that serve it are published
 ([#66](https://github.com/FerroHEALTH/FerroHEALTH/issues/66)).
+FerroTASK is not in the lane yet
+([#217](https://github.com/FerroHEALTH/FerroHEALTH/issues/217)).
 
 Every product checks its callers as it would in a deployment. The lane runs
 a development OpenID Provider, the one FerroPIX's quickstart runs, and gets

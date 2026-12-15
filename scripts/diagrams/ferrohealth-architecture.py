@@ -188,11 +188,11 @@ BOXES = [
             "organisations it talks to. The federation tier of the openEHR federation\n"
             "proposal: a transparent ITS-REST intermediary that asks FerroPIX who the\n"
             "patient is, then dispatches ordinary AQL to each node's own EHR id."),
-    Box("task", 206, 440, 168, 88, "FerroTASK", hue="task", planned=True,
-        subs=["task plans", "GDL2 guidelines"],
-        why="Task Planning and GDL2 both read the patient's data by archetype path, so\n"
-            "FerroTASK is a client of the CDR and keeps no record of its own: it reads\n"
-            "what has happened and commits the state of the plan. It sits in the row of\n"
+    Box("task", 206, 440, 168, 88, "FerroTASK", hue="task",
+        subs=["work plans", "decision modules"],
+        why="FerroHEALTH's Task Planning and CDS drafts both read the patient's data by\n"
+            "archetype path, so FerroTASK is a client of the CDR and keeps no record of its\n"
+            "own: it reads what has happened and commits each result. It sits in the row of\n"
             "the other services around the data path, at the same size as FerroPIX and\n"
             "FerroFED."),
     Box("others", 1000, 456, 190, 56, "Other organisations",
@@ -255,8 +255,8 @@ EDGES = [
     Edge("fed", "pix", [(698, 504), (620, 504)], "PIXm", (655, 495, "middle"),
          why="Where is the record: the gateway asks the index before it fans out."),
     Edge("task", "ehr", [(320, 440), (320, 380), (500, 380), (500, 248)], ITS_REST_AQL,
-         (410, 369, "middle"), planned=True,
-         why="A task plan and a guideline read the record and commit back to it, over\n"
+         (410, 369, "middle"),
+         why="A work plan and a decision module read the record and commit back to it, over\n"
              "the same API any client uses. The line climbs from the services' row into\n"
              "the CDR's lower edge, left of the index's lookup and clear of every other line."),
     Edge("fed", "others", [(866, 484), (1000, 484)], ITS_REST_AQL, (946, 473, "middle"),
@@ -268,9 +268,13 @@ EDGES = [
          why="The application tier: a client sends the gateway an ordinary AQL query and\n"
              "never learns it was federated. The line runs under the lower row, the one\n"
              "corridor where it crosses nothing."),
+    Edge("apps", "task", [(100, 320), (100, 484), (206, 484)], "CDS Hooks", (136, 475, "middle"),
+         why="An EPD asks the decision service at decision time over CDS Hooks, and a\n"
+             "worklist calls FerroTASK's REST API on the ITS-REST binding. The line drops\n"
+             "inside the federation call's corridor and meets nothing."),
 ]
 
-LEGEND = (206, 752, "A dashed outline is a server not running yet, and a dashed line a call into one.")
+LEGEND = (206, 752, "A grey box is a product whose development is paused.")
 
 
 for _b in BOXES:
@@ -612,7 +616,7 @@ def dark_style():
     rules += [
         f".label {{ fill: {INK[1]} }}",
         f".sub, .edge-label, .legend {{ fill: {MUTED[1]} }}",
-        f".edge, .legend-sample {{ stroke: {MUTED[1]} }}",
+        f".edge {{ stroke: {MUTED[1]} }}",
         f".edge-head {{ fill: {MUTED[1]} }}",
         f".frame {{ stroke: {STEEL[1]} }}",
         f".frame-label {{ fill: {STEEL[1]} }}",
@@ -630,7 +634,7 @@ def dark_style():
 
 TITLE = "What calls what across the FerroHEALTH family"
 DESC = (
-    "Six products reach each other only over published protocols. FerroEHR, the openEHR CDR, is "
+    "Seven products reach each other only over published protocols. FerroEHR, the openEHR CDR, is "
     "reached over the openEHR ITS-REST API and AQL, which any application can call directly, and it "
     "validates coded values against FerroTERM, the FHIR terminology server, as a client. FerroBRIDGE "
     "reads FerroEHR over ITS-REST, calls FerroTERM to look up and translate codes, exchanges "
@@ -642,9 +646,9 @@ DESC = (
     "profiles, and FerroEHR is to look the subject of each EHR up there as a client over PIXm and "
     "PDQm; applications send FerroFED, the federation gateway, an ordinary AQL query, and it asks "
     "FerroPIX where the record is, then dispatches the query to FerroEHR and to other organisations' "
-    "openEHR CDRs as federation nodes; and FerroTASK, the planned task planning and decision support "
-    "server, drawn dashed, reads FerroEHR over ITS-REST and AQL and commits the state of each plan "
-    "back to it. FerroSMART, the SMART App Launch authorization server, "
+    "openEHR CDRs as federation nodes; and FerroTASK, the task planning and decision support "
+    "server, answers applications over CDS Hooks, reads FerroEHR over ITS-REST and AQL, and commits "
+    "the result of each plan and decision back to it. FerroSMART, the SMART App Launch authorization server, "
     "issues access tokens with the launch context behind the deployment's own sign-in, and each "
     "server checks the tokens it is handed through FerroSMART's ferrohealth-smart crate, against "
     "FerroSMART or any other authorization server the deployment names. A frame "
@@ -702,9 +706,9 @@ def render():
     for e in EDGES:
         out += draw_edge(e) + "\n"
     lx, ly, text = LEGEND
-    out += ('    <rect class="legend-sample" x="%s" y="%s" width="22" height="12" rx="3" '
-            'fill="none" stroke="%s" stroke-width="1.5" stroke-dasharray="6 4"/>\n'
-            % (fmt(lx), fmt(ly - 8), MUTED[0]))
+    out += ('    <rect class="box-paused" x="%s" y="%s" width="22" height="12" rx="3" '
+            'fill="%s" stroke="%s" stroke-width="1.5"/>\n'
+            % (fmt(lx), fmt(ly - 8), PAUSED_FILL[0], PAUSED_STROKE[0]))
     out += ('    <text class="legend" x="%s" y="%s" font-size="11" font-weight="600" fill="%s">%s</text>\n'
             % (fmt(lx + 30), fmt(ly + 4), MUTED[0], text))
     out += "\n  </g>\n</svg>\n"

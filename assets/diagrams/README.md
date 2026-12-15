@@ -60,7 +60,7 @@ Do not screenshot the page to get the diagram. The file is the diagram.
 
 The frame is one FerroHEALTH instance serving one tenant. The eight inside are
 the family; clinicians, applications, HL7 FHIR, HL7 Version 2 senders, the OMOP
-database and other organisations sit outside it. The family is six products
+database and other organisations sit outside it. The family is seven products
 that reach each other only over published protocols, each in its own lane:
 FerroEHR implements no FHIR, OMOP, federation or IHE profile, FHIR, OMOP and
 clinical HL7 Version 2 are FerroBRIDGE's, federation is FerroFED's, and identity and
@@ -73,10 +73,11 @@ FerroFORMS takes the record down, FerroEHR keeps it, FerroTERM gives its codes
 meaning, FerroBRIDGE carries it out. FerroFORMS is paused and still drawn,
 greyed out (a grey fill, outline and text, with "paused" in its box), because
 it is present and not in use, which is not a server waiting to run.
-FerroPIX, FerroFED and FerroTASK frame that path. A server not running yet is
-drawn dashed, as is every call into one: FerroTASK is planned. FerroPIX and
-FerroFED are released, running servers and are drawn solid, with every edge
-into them, and so is FerroSMART, which has no edge.
+FerroPIX, FerroFED and FerroTASK frame that path. They are released, running
+servers and are drawn solid, with every edge into them, and so is FerroSMART,
+which has no edge. A server not running yet would be drawn dashed, as would
+every call into one, and the legend would say so; no product is planned
+today, so the legend explains the grey box.
 
 Under the frame, a second band holds the shared libraries: FerroAUDIT (`ihe-atna`,
 `ehds-logging`), FerroUI (`ferrohealth-ui`) and FerroSYS (the `ferrohealth-*` crates: the system
@@ -124,12 +125,18 @@ specification it speaks, with a few exceptions worth knowing:
   in on FerroBRIDGE's MLLP listener and are mapped through HL7's Version 2 to
   FHIR guide into the CDR. The HL7 Version 2 identity feed and queries go to
   FerroPIX; the diagram draws no outside sender for them.
-- **FerroTASK is a client of the CDR.** openEHR Task Planning and GDL2 both
-  read the patient's data by archetype and template path, so FerroTASK reads
-  FerroEHR over `ITS-REST, AQL` and commits the state of each plan back, and
-  keeps no clinical record of its own. It sits in one row with FerroPIX and
+- **FerroTASK is a client of the CDR.** FerroHEALTH's Task Planning and CDS
+  drafts both read the patient's data by archetype and template path, so
+  FerroTASK reads FerroEHR over `ITS-REST, AQL` and commits each result back,
+  and keeps no clinical record of its own. It sits in one row with FerroPIX and
   FerroFED, the services around the data path, at the same size as both, and
-  its line climbs into the CDR's lower edge left of the index's lookup.
+  its line climbs into the CDR's lower edge left of the index's lookup. An
+  EPD asks it for decision-time cards over `CDS Hooks`, drawn from the
+  applications down the left, inside the federation call's corridor.
+  FerroTASK also calls the terminology server, `$validate-code` and
+  `$subsumes`, for the terminology functions of a decision module; that line
+  is not drawn, because every route from its box to FerroTERM's band crosses
+  two other edges, and the family book's table lists the call.
 - **No line crosses another.** The generator allows a crossing only where a
   hop is declared, and the drawing declares none.
 
@@ -146,8 +153,8 @@ and FerroEHR's `website/book/src/installation/config-integrations.md` for
 `$validate-code` as the default membership operation. FerroFED's edges are
 its architecture, in its own repository, and its tracker is the record of the
 build. FerroEHR's lookup at FerroPIX is FerroHEALTH/FerroEHR#3380, and
-FerroPIX's README states the profiles it serves. A dashed edge is a design
-intent: FerroTASK's read of the CDR.
+FerroPIX's README states the profiles it serves. FerroTASK's edges are its architecture,
+`docs/architecture.md` in its own repository.
 
 ## Colours and theme
 

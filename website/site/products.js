@@ -51,12 +51,12 @@ export const products = [
     site: 'https://ferrobridge.eu/',
     book: 'https://ferrobridge.eu/docs/',
     line: 'Translates between record formats',
-    text: 'Carries records between openEHR and HL7 FHIR, takes in HL7 Version 2 messages, and fills an OMOP database for research.',
+    text: 'Carries records between openEHR and HL7 FHIR, takes in HL7 Version 2 messages with a mapping you write, and fills an OMOP database for research.',
     facts: [
       ['Speaks', 'HL7 FHIR both ways, HL7 Version 2 in, OMOP out, and the openEHR REST API to the record.'],
       ['Translations', 'FHIRconnect for FHIR and OMOCL for OMOP: files checked against published schemas.'],
       ['Stores', 'Nothing on the FHIR side. The research load writes typed rows into your database.'],
-      ['Works with', 'Any openEHR server.'],
+      ['Works with', 'An openEHR server, over the openEHR REST API. Tested with FerroEHR.'],
       [
         'Publishes',
         '<code>fhir-types</code>, <code>ferrobridge-term</code> and <code>eehrxf</code>, the European exchange format.',
@@ -106,7 +106,7 @@ export const products = [
         'Sign-in',
         'Behind Keycloak, Microsoft Entra ID, Okta, ZITADEL or another OpenID Connect provider, or a European identity wallet.',
       ],
-      ['For', 'Any FHIR or openEHR server.'],
+      ['For', 'FHIR and openEHR servers that check its tokens.'],
       [
         'Publishes',
         '<code>ferrohealth-smart</code>, with which every product checks access, <code>ferrohealth-authz</code>, the rules, and <code>ferrohealth-session</code>, the consoles’ sign-in.',

@@ -179,6 +179,18 @@
     "https://raw.githubusercontent.com/FerroHEALTH/FerroAUDIT/main/conformance/badges/post-quantum.json": {
       "label": "post-quantum",
       "message": "5/9"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-imaging.json": {
+      "label": "Imaging 9.1.1",
+      "message": "0/1 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/myhealth-eu/imaging.json": {
+      "label": "Imaging 9.1.1",
+      "message": "0/1 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroTASK/main/conformance/badges/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "15/18"
     }
   },
   "releases": {
@@ -203,19 +215,19 @@
       "pushed": "2026-12-24"
     },
     "FerroPIX": {
-      "tag": "v0.0.69",
+      "tag": "v0.0.70",
       "published": "2026-12-24",
       "pushed": "2026-12-24"
     },
     "FerroSMART": {
       "prefix": "ferrosmart-",
-      "tag": "ferrosmart-v0.24.0",
-      "published": "2026-12-23",
+      "tag": "ferrosmart-v0.25.0",
+      "published": "2026-12-24",
       "pushed": "2026-12-24"
     },
     "FerroTASK": {
-      "tag": "v0.0.9",
-      "published": "2026-12-21",
+      "tag": "v0.0.11",
+      "published": "2026-12-24",
       "pushed": "2026-12-24"
     },
     "FerroFORMS": {

@@ -43,8 +43,8 @@ export default async ({ record }) => {
             items: [
               'CE marking and the EU declaration of conformity',
               'A run through the European testing environment',
-              `${missing} of the ${all} MyHealth@EU requirements, listed under FerroFED`,
-              'A valid MyHealth@EU laboratory report from FerroFED',
+              `${missing} of the ${all} MyHealth@EU requirements are not fully met, listed under FerroFED`,
+              'An imaging report that passes the MyHealth@EU guide, and a laboratory report from FerroFED that does',
             ],
           },
         ]),
@@ -68,7 +68,7 @@ export default async ({ record }) => {
         id: 'results',
         body:
           text(
-            'They are our own tests and our own judgement. No product has been through the European testing environment, and none has a declaration of conformity or a CE marking. The page describes the code as it is today, which can be ahead of a product’s latest release. Each figure is read from the product when this page is built and links to its record.',
+            'They are our own tests and our own judgement. The patients and documents in them are made up, or are published examples, and a figure of one document says no more than that document. No product has been through the European testing environment, and none has a declaration of conformity or a CE marking. The page describes the code as it is today, which can be ahead of a product’s latest release. Each figure is read from the product when this page is built and links to its record.',
           ) +
           note(
             'Articles 15, 25 and 36 wait for European rules that are still drafts. Article 40 is the testing environment, 39 the declaration, 41 the CE marking.',
@@ -82,6 +82,9 @@ export default async ({ record }) => {
             'Its <code>eehrxf</code> library is the part of a record system that the law calls the interoperability component. It turns openEHR records into the draft European format, for each of the six kinds of data, and is tested against the MyHealth@EU profiles.',
           ) +
           of('format', 'profiles') +
+          note(
+            '“Held” means that our documents carry the element where the draft requires it, and not more often than it allows. An element of the draft that has no place in the European profiles is counted apart, <a href="https://github.com/FerroHEALTH/FerroBRIDGE/blob/main/conformance/README.md">in the full list</a>. “Resolved” means that a decision is recorded for it. No imaging report can pass its MyHealth@EU guide today, because the guide splits one extension twice.',
+          ) +
           more(
             ['The component', 'https://ferrobridge.eu/docs/evaluate/interoperability-component.html'],
             ['which profiles', 'https://ferrobridge.eu/docs/evaluate/ehds-readiness.html'],
@@ -92,7 +95,7 @@ export default async ({ record }) => {
         id: 'ferroehr',
         body:
           text(
-            'Records every access in a chained store, with FerroAUDIT, the family’s audit library. A patient reads who looked at their record, when and why. Outside a care relationship a clinician gets in only where the rules allow it and with a reason, which the patient sees (Article 11(5)). No reason lifts a restriction the patient has set (GDPR Article 18).',
+            'Records every access in a chained store, with FerroAUDIT, the family’s audit library. A patient reads who looked at their record, when and why. You set the rules: with a care relationship required, a clinician outside it gets in only for a purpose you allow and with a reason, which the patient sees (Article 11(5)). A restriction the patient has set (Article 8) still holds then, unless you allow it to be opened in an emergency. A restriction of processing (GDPR Article 18) refuses everybody, also in an emergency.',
           ) +
           of('FerroEHR', 'FerroAUDIT') +
           more(
@@ -114,10 +117,14 @@ export default async ({ record }) => {
               'The imaging report',
               'The MyHealth@EU guide refuses every one, because its profile splits one extension twice.',
             ],
-            ['A person’s own access', 'Partly met.'],
+            [
+              'The laboratory report',
+              'Its guide names a profile that a newer build of the core guide has dropped, so none passes both.',
+            ],
+            ['A person’s own access', 'Partly met. The rest is not judged, for the reason below.'],
             [
               'Security and monitoring',
-              'Not judged: the catalogue’s text for these requirements is not available to us.',
+              'Partly met. What else these requirements ask is not judged, because the catalogue’s text for them is not available to us.',
             ],
             ['Status', 'Our own assessment gives no “Operation Ready” status.'],
           ]) +

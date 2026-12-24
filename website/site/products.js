@@ -87,10 +87,10 @@ export const products = [
     text: 'Links the patient numbers of different organisations. Where it is not sure, a person compares and decides.',
     facts: [
       ['Speaks', 'IHE PIXm, PDQm, PMIR and XCPD, and HL7 Version 2 (ITI-8, ITI-9, ITI-21 and ITI-10).'],
-      ['Protects', 'It makes the pseudonym a record carries, so the record holds no identifying number.'],
+      ['Protects', 'It can make the pseudonym a record carries, so the record holds no identifying number.'],
       [
         'Publishes',
-        '<code>ihe-iti</code>, the IHE identity profiles, and <code>nl-generic-functions</code>, the Dutch Generic Functions.',
+        '<code>ihe-iti</code>, IHE identity profiles, and <code>nl-generic-functions</code>, Dutch Generic Functions.',
       ],
     ],
   },

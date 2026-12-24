@@ -1,7 +1,7 @@
 # Writing style: no AI tells
 
 Applies to every piece of prose a person reads: the site copy in
-`website/landing/index.html`, the READMEs, the `.claude/` rules, the comments in
+`website/site/pages/`, the READMEs, the `.claude/` rules, the comments in
 HTML, CSS and shell, and every commit, PR, and issue body. It does not touch a
 mark copied from another project. It does not loosen the technical rules;
 honesty and the comment budgets in `comments.md` still apply.
@@ -60,7 +60,7 @@ from that:
 
 - **Never type a status.** The page shows what each product has released and
   when its code last moved, both rendered from its repository by
-  `scripts/site/render-releases.sh`. "Released", "design phase" and "no binary
+  `ferrohealth-site figures`. "Released", "design phase" and "no binary
   yet" are judgements that rot; a date is a fact that does not.
 - **Never type a version.** A release tag is rendered the same way. A
   specification version, a database version, a FHIR release name, a code system

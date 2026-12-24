@@ -108,3 +108,42 @@ jobs:
                 --title "$title" --body-file body.md --label chore
             fi
           done < behind.txt
+
+  # The site's package is pinned to one file of a FerroUI release, which
+  # Dependabot does not move (FerroUI's docs/release.md).
+  site:
+    name: site package pin
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the pin of @ferrohealth/site with the newest FerroUI release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          pinned="$(jq -r '.devDependencies["@ferrohealth/site"]' website/package.json)"
+          newest="$(gh api repos/FerroHEALTH/FerroUI/releases/latest \
+            --jq '.assets[].browser_download_url | select(test("/ferrohealth-site-[0-9.]+\\.tgz$"))')"
+          echo "pinned: $pinned"
+          echo "newest: ${newest:-none}"
+          if [ -z "$newest" ] || [ "$pinned" = "$newest" ] || [ "$EVENT" = pull_request ]; then exit 0; fi
+          title="Pin behind its newest release: @ferrohealth/site"
+          {
+            echo "\`website/package.json\` pins \`$pinned\`, and FerroUI has released \`$newest\`."
+            echo
+            echo "Change the address, run \`npm install --package-lock-only --ignore-scripts\` in \`website/\`, assemble the site and look at it, light and dark, wide and narrow."
+          } > body.md
+          number="$(gh issue list --state open --limit 500 --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            bash scripts/gh/fields.sh new task medium low --title "$title" --body-file body.md --label chore
+          fi

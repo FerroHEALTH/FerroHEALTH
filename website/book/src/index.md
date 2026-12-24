@@ -1,6 +1,6 @@
 # FerroHEALTH documentation
 
-Revised 2026-12-15.
+Revised 2026-12-24.
 
 This book holds what is true for every FerroHEALTH product: who makes them,
 how a vulnerability or a complaint reaches the manufacturer, what the
@@ -39,16 +39,16 @@ released and when its code last moved.
 
 ## The shared libraries
 
-The products are built from three shared libraries. Each is a set of Rust
-crates on crates.io, released from its own repository under the Business
-Source License 1.1. None of them is a product: none runs on its own, and each
-is compiled into the products that use it. They carry the work every product
+The products are built from three shared libraries: FerroAUDIT and FerroSYS
+are Rust crates on crates.io, FerroUI is an npm package. Each is released from
+its own repository under the Business Source License 1.1. None of them is a product: none runs on its own, and each
+is built into the products that use it. They carry the work every product
 shares, never a product's domain.
 
-| Library | Crates | What it does | Repository |
+| Library | Packages | What it does | Repository |
 |---|---|---|---|
 | FerroAUDIT | `ihe-atna`, `ehds-logging` | The whole IHE ATNA and BALP audit trail, and the record of each access to electronic health data that the EHDS Regulation asks of an EHR system | [FerroHEALTH/FerroAUDIT](https://github.com/FerroHEALTH/FerroAUDIT) |
-| FerroUI | `ferrohealth-ui` | The one source for the user interface of every operator console, each of them server-rendered ([the console guide](https://github.com/FerroHEALTH/FerroUI/blob/main/docs/consoles.md)) | [FerroHEALTH/FerroUI](https://github.com/FerroHEALTH/FerroUI) |
+| FerroUI | `@ferrohealth/ui`, `@ferrohealth/site` | The one source for the user interface of every operator console ([how a console is drawn](https://github.com/FerroHEALTH/FerroUI/blob/main/docs/rendering-model.md)), and what the family's public sites are built with | [FerroHEALTH/FerroUI](https://github.com/FerroHEALTH/FerroUI) |
 | FerroSYS | `ferrohealth-*` crates, listed in its README | The system plumbing every product shares: secrets and redaction, configuration, logging and OpenTelemetry, health, the HTTP stack and its drain, the usage report, the performance gate and post-quantum OpenPGP signatures; shared crates, never a control plane or a central service, each published on crates.io ([the FerroSYS releases](https://github.com/FerroHEALTH/FerroSYS/releases)) | [FerroHEALTH/FerroSYS](https://github.com/FerroHEALTH/FerroSYS) |
 
 [How the products fit together](architecture.md#the-shared-libraries) says

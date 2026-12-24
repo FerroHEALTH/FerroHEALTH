@@ -1,6 +1,6 @@
 # The EHDS EHR system: instructions for use
 
-Revised 2026-12-05.
+Revised 2026-12-24.
 
 These are the instructions for use of the EHR system that FerroEHR and
 FerroBRIDGE form together. A copy accompanies each release of either product,
@@ -14,7 +14,8 @@ them.
 
 Most of what these instructions point to is documented in detail in each
 product's own book; this page is the route through it, and the order to take
-it in.
+it in. Links to `ferroehr.eu/docs/dev/` go to the book of FerroEHR's next release,
+which documents what the released book does not yet.
 
 <!-- toc -->
 
@@ -181,11 +182,11 @@ url = "tls://arr.example.org:6514"    # RFC 5425 TLS
   record to its local store before the response leaves, and refuses an
   operation whose record cannot be written with a `503`. There is no fail
   mode to choose, and the local store is always on while auditing is
-  ([how a record is written](https://ferroehr.eu/docs/latest/audit.html#how-a-record-is-written)).
+  ([how a record is written](https://ferroehr.eu/docs/dev/audit.html#how-a-record-is-written)).
 - **Forward a copy off the box.** The local store shares the database it
   audits. Forward the log to a sink the server's own credentials cannot
   rewrite, over TLS syslog or the FHIR feed
-  ([getting the log out](https://ferroehr.eu/docs/latest/ehds-logging.html#getting-the-log-out)).
+  ([getting the log out](https://ferroehr.eu/docs/dev/ehds-logging.html#getting-the-log-out)).
 - **Retention.** How long the access log keeps a record is your access
   policy in the CDR, no configuration key: write `log_retention` on your
   `ACCESS_POLICY`, with the period, whether the EHDS binds you, and the floors
@@ -194,7 +195,7 @@ url = "tls://arr.example.org:6514"    # RFC 5425 TLS
   bound you declared, and reads `degraded` on its `log_retention` indicator
   while your policy states no retention. FerroEHR ships no table of national
   law
-  ([retention, and who chooses it](https://ferroehr.eu/docs/latest/ehds-logging.html#retention-and-who-chooses-it)).
+  ([retention, and who chooses it](https://ferroehr.eu/docs/dev/ehds-logging.html#retention-and-who-chooses-it)).
 - **The priority categories.** Every access record names the EHDS Art. 14(1)
   categories of the data it served (Annex II 3.2(c)), through a map from
   templates and archetypes to categories. FerroEHR ships a map for the
@@ -206,7 +207,7 @@ url = "tls://arr.example.org:6514"    # RFC 5425 TLS
   request, and an access to data the map in force does not name is recorded
   `unclassified`. Under the `production` profile the register refuses a write
   that would leave no map in force
-  ([the audit category register](https://ferroehr.eu/docs/latest/installation/config-audit.html#the-audit-category-register)).
+  ([the audit category register](https://ferroehr.eu/docs/dev/installation/config-audit.html#the-audit-category-register)).
   The same map keys retention periods on a category
   ([retention by category](https://ferroehr.eu/docs/latest/compliance/retention.html#keying-a-period-on-a-priority-category)).
 
@@ -216,7 +217,7 @@ url = "tls://arr.example.org:6514"    # RFC 5425 TLS
   ([enterprise identity providers](https://ferroehr.eu/docs/latest/identity-providers.html)). Basic
   authentication is for service accounts and development.
 - Declare the assurance level patient data requires in
-  [`[authz.assurance]`](https://ferroehr.eu/docs/latest/installation/config-authz.html#authzassurance-the-assurance-level-patient-data-requires),
+  [`[authz.assurance]`](https://ferroehr.eu/docs/dev/installation/config-authz.html#authzassurance-the-assurance-level-patient-data-requires),
   mapping each `acr` value your identity provider emits to an eIDAS level.
   It is off by default: until you configure it your identity provider alone
   decides the assurance level.
@@ -228,7 +229,7 @@ url = "tls://arr.example.org:6514"    # RFC 5425 TLS
   caller, and a client application that acts for a person needs the
   `act_for_persons` grant in the CDR. Every access record carries the acting
   mode and the professional
-  ([`[authz.party_binding]`](https://ferroehr.eu/docs/latest/installation/config-authz.html#authzparty_binding)).
+  ([`[authz.party_binding]`](https://ferroehr.eu/docs/dev/installation/config-authz.html#authzparty_binding)).
 - Who may do what is policy in the CDR, read on every request: system
   clients, imports and exports, federation agreements, the roles of Basic
   users, reading one subject's access log and acting as an access service
@@ -236,10 +237,10 @@ url = "tls://arr.example.org:6514"    # RFC 5425 TLS
   operations a grant may carry, and `[authz.rbac] first_admin` names the Basic
   user who holds the administrator role from the configuration. Write these
   grants before the deployment holds patient data
-  ([operational policy](https://ferroehr.eu/docs/latest/operational-policy.html#what-the-grants-decide)).
+  ([operational policy](https://ferroehr.eu/docs/dev/operational-policy.html#what-the-grants-decide)).
 - Set `[authz.rbac] ehr_access_default = "restricted"` and write the per-EHR
   access settings, or accept `open_ehr_access_default` by name with the reason
-  ([per-EHR access control](https://ferroehr.eu/docs/latest/access-control.html#per-ehr-access-control-ehr_access)).
+  ([per-EHR access control](https://ferroehr.eu/docs/dev/access-control.html#per-ehr-access-control-ehr_access)).
 
 #### The pseudonymisation boundary and identifiers
 
@@ -304,12 +305,12 @@ holding patient data.
 
 | Maintenance | How often | How |
 |---|---|---|
-| Apply security updates | as soon as a release carries one; only the newest release is supported, and Cadasto B.V. publishes security fixes for at least five years after each release, only in the newest release (CRA Art. 13(8) and (10)) | subscribe to the release feed and poll the security advisories ([how long a version is supported](https://ferroehr.eu/docs/latest/upgrades.html#how-long-the-version-you-pinned-is-supported)), then [upgrade](https://ferroehr.eu/docs/latest/upgrades.html#upgrades); the server's `support.status` reads `ended` once the end month of the commitment has passed |
-| Take and test backups, one per domain | daily backups (the chart's backup jobs run nightly when enabled); a restore test at least once a year and after each upgrade that migrates the schema | [backup and point-in-time recovery](https://ferroehr.eu/docs/latest/database-operations.html#backup-and-point-in-time-recovery) |
-| Act on an access-log chain finding | the server verifies the chain every hour by default (`[audit.store] verify_interval = "1h"`); act on every finding | the `audit_chain` readiness indicator and the `atna_audit_chain_findings` metric ([tamper evidence](https://ferroehr.eu/docs/latest/audit-integrity.html#tamper-evidence)) |
+| Apply security updates | as soon as a release carries one; only the newest release is supported, and Cadasto B.V. publishes security fixes for at least five years after each release, only in the newest release (CRA Art. 13(8) and (10)) | subscribe to the release feed and poll the security advisories ([how long a version is supported](https://ferroehr.eu/docs/dev/upgrades.html#how-long-the-version-you-pinned-is-supported)), then [upgrade](https://ferroehr.eu/docs/dev/upgrades.html#upgrades); the server's `support.status` reads `ended` once the end month of the commitment has passed |
+| Take and test backups, one per domain | daily backups (the chart's backup jobs run nightly when enabled); a restore test at least once a year and after each upgrade that migrates the schema | [backup and point-in-time recovery](https://ferroehr.eu/docs/dev/database-operations.html#backup-and-point-in-time-recovery) |
+| Act on an access-log chain finding | the server verifies the chain every hour by default (`[audit.store] verify_interval = "1h"`); act on every finding | the `audit_chain` readiness indicator and the `atna_audit_chain_findings` metric ([tamper evidence](https://ferroehr.eu/docs/dev/audit-integrity.html#tamper-evidence)) |
 | Watch the access log's loss counters | continuously, with an alert | the `atna_audit_*` metrics ([observability](https://ferroehr.eu/docs/latest/operations.html#observability)) |
 | Review the access log | on the schedule your organisation's policy sets | ITI-81 retrieval or your forwarding sink ([audit trail](https://ferroehr.eu/docs/latest/audit.html)) |
-| Sweep for stale decomposition | after a release whose changelog says so | [storage integrity](https://ferroehr.eu/docs/latest/storage-admin-apis.html#storage-integrity) |
+| Sweep for stale decomposition | after a release whose changelog says so | [storage integrity](https://ferroehr.eu/docs/dev/storage-admin-apis.html#storage-integrity) |
 | Read the retention due list | on your retention schedule | [reading what is due](https://ferroehr.eu/docs/latest/compliance/retention.html#reading-what-is-due) |
 
 The retention reaper of the access log runs hourly by itself and needs no
@@ -344,7 +345,7 @@ knows of for this release.
   four.
 - Records in the demographic domain carry no priority category, because no
   priority category lives there
-  ([audit trail](https://ferroehr.eu/docs/latest/ehds-logging.html#the-ehds-logging-elements-mapped)). Every other
+  ([audit trail](https://ferroehr.eu/docs/dev/ehds-logging.html#the-ehds-logging-elements-mapped)). Every other
   access record carries one, `none` or `unclassified` included.
 - The AQL specification FerroEHR implements does not define how many rows a
   path through a repeated node returns, or how a `WHERE` test reads several nodes. FerroEHR returns one row
@@ -365,16 +366,16 @@ knows of for this release.
   is marked only when it rests on an emergency justification of your
   `ACCESS_POLICY` (`justifications` with `emergency: true`), which the caller
   invokes with a declared purpose and a stated reason
-  ([justified and emergency access](https://ferroehr.eu/docs/latest/ehds-logging.html#justified-and-emergency-access)).
+  ([justified and emergency access](https://ferroehr.eu/docs/dev/ehds-logging.html#justified-and-emergency-access)).
   It lifts each `emergency_override` and the care-relationship steps, and a
   GDPR Art. 18 restriction of processing still refuses it
-  ([justified access](https://ferroehr.eu/docs/latest/access-control.html#justified-access-outside-the-care-relationships)).
+  ([justified access](https://ferroehr.eu/docs/dev/access-control.html#justified-access-outside-the-care-relationships)).
 - An access record written before FerroEHR extended the digest of its tamper
   chain (the FerroEHR changelog names the release) keeps the original digest,
   which leaves out the purpose, legal basis,
   categories, authentication fields and the emergency mark; for those records
   only the append-only trigger, which the table owner can disable, protects
-  those columns ([tamper evidence](https://ferroehr.eu/docs/latest/audit-integrity.html#tamper-evidence)).
+  those columns ([tamper evidence](https://ferroehr.eu/docs/dev/audit-integrity.html#tamper-evidence)).
 - Clinical content is not encrypted by the application at rest; encryption at
   rest is the database's and the disk's
   ([the justification](https://ferroehr.eu/docs/latest/compliance/cra-risk-assessment.html#application-level-encryption-at-rest-annex-i-part-i2e)).
@@ -382,7 +383,7 @@ knows of for this release.
   they do not reach filesystem blocks, WAL archives, replicas or backups
   ([what the erase does not reach](https://ferroehr.eu/docs/latest/operations-decommissioning.html#what-the-erase-does-not-reach)).
 - Anyone with a database connection is past every API control, the access log
-  included ([the database](https://ferroehr.eu/docs/latest/threat-model.html#b6-the-database)).
+  included ([the database](https://ferroehr.eu/docs/dev/threat-model.html#b6-the-database)).
 - Structural validation checks structure, invariants and terminology
   bindings, not clinical correctness.
 
@@ -404,7 +405,7 @@ the risk that survives each control is in the [threat model](https://ferroehr.eu
 ## Taking a deployment out of service
 
 Export what you must keep ([EHR Extract](https://ferroehr.eu/docs/latest/beyond-core/messaging.html),
-[dump](https://ferroehr.eu/docs/latest/storage-admin-apis.html#dump-and-load)), then remove all data and
+[dump](https://ferroehr.eu/docs/dev/storage-admin-apis.html#dump-and-load)), then remove all data and
 settings with `ferroehr db erase` and remove what it cannot reach (backups, WAL
 archives, replicas, the chart's Secrets and claims, the database roles and
 the configuration files) under your own procedure. The steps and the retention

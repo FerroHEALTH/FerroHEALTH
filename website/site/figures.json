@@ -1,0 +1,237 @@
+{
+  "badges": {
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-annex-x.json": {
+      "label": "Annex X groups served",
+      "message": "33/33"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-patient-summary.json": {
+      "label": "Patient Summary",
+      "message": "360/360 held"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-eprescription.json": {
+      "label": "ePrescription",
+      "message": "25/25 held"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-edispensation.json": {
+      "label": "eDispensation",
+      "message": "15/15 held"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-medical-test-report.json": {
+      "label": "Medical test report",
+      "message": "137/137 held"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-imaging.json": {
+      "label": "Imaging report",
+      "message": "96/97 held"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-discharge.json": {
+      "label": "Discharge report",
+      "message": "263/263 held"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/xtehr-crosswalk.json": {
+      "label": "Xt-EHR 1.0.0 crosswalk",
+      "message": "852/852 resolved"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-core.json": {
+      "label": "Core 1.0.1",
+      "message": "86/88 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-laboratory.json": {
+      "label": "Laboratory 9.2.0",
+      "message": "1/1 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-hdr.json": {
+      "label": "HDR 9.2.0",
+      "message": "5/5 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-mvc.json": {
+      "label": "MVC 10.1.0",
+      "message": "117/122 codes"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-euvac.json": {
+      "label": "EuVAC 10.0.0-preview",
+      "message": "1/1 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroEHR/main/docs/conformance/ehds/logging.json": {
+      "label": "Xt-EHR D8.2 2026-05-19",
+      "message": "11/11 evidenced"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroEHR/main/docs/conformance/ehds/annex-iii.json": {
+      "label": "Annex III from the RM",
+      "message": "10/18 sourced"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroEHR/main/docs/conformance/ehds/pdf-originals.json": {
+      "label": "PDF/A originals",
+      "message": "2/2 byte-identical"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroAUDIT/main/conformance/badges/ehds-annex-ii.json": {
+      "label": "EHDS Annex II 3.2 to 3.4",
+      "message": "7/7"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroAUDIT/main/conformance/badges/xt-ehr-d8-2.json": {
+      "label": "Xt-EHR D8.2 2026-05-19",
+      "message": "6/6"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroAUDIT/main/conformance/badges/iti-81.json": {
+      "label": "ITI-81 ATNA Rev. 3.6",
+      "message": "11/11"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroAUDIT/main/conformance/badges/balp-1.1.4.json": {
+      "label": "BALP 1.1.4 patterns",
+      "message": "19/19"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/myhealth-eu-badge.json": {
+      "label": "MyHealth@EU catalogue v10.0.0",
+      "message": "45/54 met"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/myhealth-eu/search.json": {
+      "label": "NCP API 10.0.0-ci search",
+      "message": "25/26 answered"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/myhealth-eu/core.json": {
+      "label": "Core 1.0.1",
+      "message": "15/15 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/myhealth-eu/laboratory.json": {
+      "label": "Laboratory 9.2.0",
+      "message": "0/1 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/myhealth-eu/discharge.json": {
+      "label": "HDR 9.2.0",
+      "message": "1/1 valid"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/pixm.json": {
+      "label": "PIXm 3.1.0 examples",
+      "message": "13 / 13"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/pdqm.json": {
+      "label": "PDQm 3.2.0 examples",
+      "message": "11 / 11"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/pmir.json": {
+      "label": "PMIR 1.6.0 examples",
+      "message": "7 / 7"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/ehds-identifier-types.json": {
+      "label": "EEHRxF Annex X identifiers",
+      "message": "12 / 12"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/ncp-patient-minimal.json": {
+      "label": "MyHealth@EU NCP API 9.1.1-ci",
+      "message": "4 / 4"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/xtehr-patient-match.json": {
+      "label": "Xt-EHR D8.2 Patient Match",
+      "message": "3 / 3"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/audit.json": {
+      "label": "Audit record examples",
+      "message": "15 / 15"
+    },
+    "https://ferroterm.eu/conformance/ehds-mvc.json": {
+      "label": "MyHealth@EU MVC 10.1.0 import",
+      "message": "2/2 value sets"
+    },
+    "https://ferroterm.eu/conformance/ehds-art6.json": {
+      "label": "EEHRxF draft 2026-11-23 Art 6",
+      "message": "16/16 loaders"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroSMART/main/conformance/badges/pid-rulebook.json": {
+      "label": "EUDI PID Rulebook 1.7",
+      "message": "27/27 handled"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroSMART/main/conformance/badges/openid4vp.json": {
+      "label": "OpenID4VP 1.0 negative tests",
+      "message": "12/12 passed"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroSMART/main/conformance/badges/smart-app-launch.json": {
+      "label": "SMART App Launch 2.2.0",
+      "message": "79/79 Inferno tests"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroEHR/main/conformance/badges/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "23/25"
+    },
+    "https://ferroterm.eu/conformance/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "16/17"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "23/23"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/post-quantum-badge.json": {
+      "label": "post-quantum",
+      "message": "18/25"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroPIX/main/conformance/badges/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "15/15"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroSMART/main/conformance/badges/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "21/39"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroSYS/main/conformance/badges/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "15/17"
+    },
+    "https://raw.githubusercontent.com/FerroHEALTH/FerroAUDIT/main/conformance/badges/post-quantum.json": {
+      "label": "post-quantum",
+      "message": "5/9"
+    }
+  },
+  "releases": {
+    "FerroEHR": {
+      "tag": "v5.7.0",
+      "published": "2026-11-11",
+      "pushed": "2026-12-24"
+    },
+    "FerroTERM": {
+      "tag": "v0.8.0",
+      "published": "2026-12-24",
+      "pushed": "2026-12-24"
+    },
+    "FerroBRIDGE": {
+      "tag": "v0.0.43",
+      "published": "2026-12-23",
+      "pushed": "2026-12-24"
+    },
+    "FerroFED": {
+      "tag": "v0.0.32",
+      "published": "2026-12-23",
+      "pushed": "2026-12-24"
+    },
+    "FerroPIX": {
+      "tag": "v0.0.69",
+      "published": "2026-12-24",
+      "pushed": "2026-12-24"
+    },
+    "FerroSMART": {
+      "prefix": "ferrosmart-",
+      "tag": "ferrosmart-v0.24.0",
+      "published": "2026-12-23",
+      "pushed": "2026-12-24"
+    },
+    "FerroTASK": {
+      "tag": "v0.0.9",
+      "published": "2026-12-21",
+      "pushed": "2026-12-24"
+    },
+    "FerroFORMS": {
+      "tag": "v0.1.1",
+      "published": "2026-10-01",
+      "pushed": "2026-11-29"
+    },
+    "FerroAUDIT": {
+      "tag": "v0.50.1",
+      "published": "2026-12-22",
+      "pushed": "2026-12-22"
+    },
+    "FerroUI": {
+      "tag": "v0.36.0",
+      "published": "2026-12-24",
+      "pushed": "2026-12-24"
+    }
+  }
+}

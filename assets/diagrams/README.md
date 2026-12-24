@@ -32,7 +32,7 @@ script uses the standard library only.
 
 ## Using it
 
-The landing page loads the SVG with `<img>`, and so can anything else:
+The family book loads the SVG as an image, and so can anything else:
 
 ```html
 <img src="https://ferrohealth.eu/assets/diagrams/ferrohealth-architecture.svg"
@@ -114,9 +114,9 @@ specification it speaks, with a few exceptions worth knowing:
   alike, and merges what comes back with the node named. The line to the other
   organisations is therefore `ITS-REST, AQL` and runs one way; cross-community
   identity (XCPD) is FerroPIX's business, not the gateway's.
-- **`PIXm, PDQm` is the CDR's lookup at the index, as a client.** FerroEHR
-  implements no IHE profile and runs no identity of its own. It is to look
-  the subject of an EHR up at FerroPIX (PIXm ITI-83, PDQm ITI-78), so the
+- **`PIXm` from the CDR is its lookup at the index, as a client.** FerroEHR
+  implements no IHE profile and runs no identity of its own. It looks
+  the subject of an EHR up at FerroPIX (PIXm ITI-83), so the
   subject its EHR_STATUS carries can be the pseudonym FerroPIX mints. The
   gateway asks the index over PIXm. An application that opens a record asks
   it the same way. FerroFORMS receives the EHR it is launched with and asks

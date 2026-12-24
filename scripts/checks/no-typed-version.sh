@@ -9,14 +9,12 @@
 #
 # The page went stale once because a release tag, a specification version, a
 # database version and a set of FHIR release names were typed into it and the
-# products moved on. A fact that moves with a release is either rendered at
-# assembly time by scripts/site/render-releases.sh, inside an element that
-# carries a data-rel, data-rel-date, data-pushed, data-repo,
-# data-badge or data-badge-label marker, or it lives on the product's own
-# site. This check fails on a version-like token anywhere else in the page,
-# the 404 page, the diagram and the family book's pages, which carry no
-# rendered marker at all. HTML comments are not checked,
-# and neither is a licence's own version (BUSL-1.1, Apache 2.0).
+# products moved on. A fact that moves with a release is read from
+# website/site/figures.json when the site is built, or it lives on the
+# product's own site. This check fails on a version-like token in the words of
+# the site's pages, in the diagram and in the family book's pages. Comments
+# are not checked, and neither is a licence's own version (BUSL-1.1,
+# Apache 2.0).
 
 set -uo pipefail
 
@@ -29,7 +27,7 @@ if [[ "$#" -gt 0 ]]; then
 else
   while IFS= read -r tracked; do
     files+=("$tracked")
-  done < <(git ls-files 'website/landing/*.html' 'assets/diagrams/*.svg' 'website/book/src/*.md')
+  done < <(git ls-files 'website/site/*.js' 'assets/diagrams/*.svg' 'website/book/src/*.md')
 fi
 
 # What a typed version looks like: a release tag or a three-part version, a
@@ -44,27 +42,28 @@ checked=0
 for file in "${files[@]}"; do
   [[ -f "$file" ]] || continue
   case "$file" in
-    website/landing/*.html | assets/diagrams/*.svg | website/book/src/*.md) ;;
+    website/site/*.js | assets/diagrams/*.svg | website/book/src/*.md) ;;
     *) continue ;;
   esac
   checked=$((checked + 1))
 
   # Blank out what is allowed to carry a version, keeping the line count so a
-  # finding points at the real line: comments, rendered markers, the badge
-  # file a marker names, and the licences' own names. In an SVG only the text
+  # finding points at the real line: comments, the address of a badge or of
+  # its record, the patterns that read a badge's label, and the licences' own
+  # names. In an SVG only the text
   # a reader sees is checked, because path data is full of `v11`-shaped
   # commands.
-  hits="$(SVG="$([[ "$file" == *.svg ]] && echo 1 || echo 0)" perl -0pe '
+  hits="$(SVG="$([[ "$file" == *.svg ]] && echo 1 || echo 0)" JS="$([[ "$file" == *.js ]] && echo 1 || echo 0)" perl -0pe '
     s{<!--.*?-->}{ my $c = $&; $c =~ s/[^\n]//g; $c }gse;
-    s{(<[^<>]*\bdata-(rel|rel-date|pushed|repo|badge|badge-label)="[^"]*"[^<>]*>)[^<]*}{$1}g;
-    s{\bdata-badge(-label)?="[^"]*"}{data-badge$1=""}g;
+    s{^\s*//.*$}{}gm if $ENV{JS};
+    s{\$\{(?:raw|GH)\}/[^`]*}{}g if $ENV{JS};
     s{<[^<>]*>}{<>}g if $ENV{SVG};
     s{Business Source License 1\.1|BUSL-1\.1|Apache(?: License|-)? 2\.0|version 1\.1}{}g;
   ' "$file" | grep -nE -- "$TAG|$FHIR_RELEASE|$STANDARD_PIN" || true)"
   [[ -n "$hits" ]] || continue
   while IFS= read -r hit; do
     echo "no-typed-version: $file:$hit" >&2
-    echo "  A version a product moves is rendered by scripts/site/render-releases.sh or lives on the product's own site." >&2
+    echo "  A version a product moves is read from website/site/figures.json or lives on the product's own site." >&2
     fail=1
   done <<< "$hits"
 done

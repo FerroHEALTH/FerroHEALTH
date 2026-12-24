@@ -248,9 +248,9 @@ EDGES = [
          (658, 412, "start"),
          why="The gateway queries the local record like any client, below the bridge's\n"
              "own read of it and into the CDR's right side, so the two never meet."),
-    Edge("ehr", "pix", [(560, 248), (560, 440)], "PIXm, PDQm", (568, 344, "start"),
-         why="The CDR is to look the subject of an EHR up at the index as a client\n"
-             "(PIXm ITI-83, PDQm ITI-78), so its EHR_STATUS can carry the pseudonym the\n"
+    Edge("ehr", "pix", [(560, 248), (560, 440)], "PIXm", (568, 344, "start"),
+         why="The CDR looks the subject of an EHR up at the index as a client\n"
+             "(PIXm ITI-83), so its EHR_STATUS can carry the pseudonym the\n"
              "index mints. It implements no IHE profile and runs no identity of its own."),
     Edge("fed", "pix", [(698, 504), (620, 504)], "PIXm", (655, 495, "middle"),
          why="Where is the record: the gateway asks the index before it fans out."),
@@ -643,8 +643,8 @@ DESC = (
     "FerroFORMS, the form builder, is paused and drawn in grey: a clinician uses it in a browser, and "
     "it expands value sets against FerroTERM and commits compositions to FerroEHR over ITS-REST. Three "
     "services frame the data path: FerroPIX, the Master Patient Index, owns identity and the IHE "
-    "profiles, and FerroEHR is to look the subject of each EHR up there as a client over PIXm and "
-    "PDQm; applications send FerroFED, the federation gateway, an ordinary AQL query, and it asks "
+    "profiles, and FerroEHR looks the subject of each EHR up there as a client over "
+    "PIXm; applications send FerroFED, the federation gateway, an ordinary AQL query, and it asks "
     "FerroPIX where the record is, then dispatches the query to FerroEHR and to other organisations' "
     "openEHR CDRs as federation nodes; and FerroTASK, the task planning and decision support "
     "server, answers applications over CDS Hooks, reads FerroEHR over ITS-REST and AQL, and commits "

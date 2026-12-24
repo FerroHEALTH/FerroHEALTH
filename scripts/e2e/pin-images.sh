@@ -16,7 +16,7 @@
 # rewrites nothing, prints one STALE line per pin behind (the pin, its file,
 # the release, and the release notes to read for the configuration the pin
 # moves with) and exits 1 when a pin is behind. The Refresh workflow runs it
-# beside render-releases.sh, and the Pin freshness workflow files an issue
+# after reading the site's figures again, and the Pin freshness workflow files an issue
 # per image from the --check lines.
 #
 # The third-party images both files run (the lane's issuer, the demo's

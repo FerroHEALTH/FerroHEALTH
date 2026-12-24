@@ -106,7 +106,8 @@ product that carries each requirement. The
 [intended purpose](intended-purpose.md) and the
 [shared responsibility](shared-responsibility.md) pages cover the system as a
 whole. FerroBRIDGE's [EHDS readiness](https://ferrobridge.eu/docs/evaluate/ehds-readiness.html)
-page lists the mappings it proves, profile by profile.
+page lists the mappings it proves, profile by profile. Links to
+\`ferroehr.eu/docs/dev/\` go to the book of FerroEHR's next release, which documents what the released book does not yet.
 
 <!-- toc -->
 

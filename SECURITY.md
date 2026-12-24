@@ -53,7 +53,7 @@ days for High, 90 days for Medium and with the next release for Low, counted
 from the confirmed assessment; the
 [family security page](https://ferrohealth.eu/docs/security.html) holds the
 policy every product follows. The machine-readable contact is
-[`website/landing/.well-known/security.txt`](website/landing/.well-known/security.txt),
+[`website/site/public/.well-known/security.txt`](website/site/public/.well-known/security.txt),
 served at <https://ferrohealth.eu/.well-known/security.txt>; its `Expires` date
 must be refreshed before it passes, because RFC 9116 says a stale file is
 invalid.

@@ -149,8 +149,8 @@ scripts/brand/hue-distance.py '#0369a1' '#7dd3fc' fed
 ```
 
 The values live in `tokens.css` as `--ferrohealth-*` custom properties. The
-landing page reads them through its own `--fh-*` tokens in
-`website/landing/style.css`, so the site and the mark agree.
+public sites take their colours from `@ferrohealth/site`, in FerroUI, which
+derives the page's tones from the iron and steel here.
 
 ## Files
 
@@ -187,8 +187,8 @@ lockups keep their own natural width, since they are drawn to a fixed aspect.
 The wordmark is set in Bricolage Grotesque (700) with a system-sans fallback
 stack, which is what FerroTERM and FerroBRIDGE already use. Outline the
 wordmark to paths before any print use, so the artwork carries no font
-dependency. The rest of the FerroHEALTH surfaces use the system font stack in
-`website/landing/style.css`.
+dependency. The public sites are set in the same typeface, served by each site
+itself.
 
 ## Usage
 
@@ -228,7 +228,7 @@ rsvg-convert -w 1280 -h 640 assets/brand/ferrohealth-github-social.svg -o assets
 ```
 
 `scripts/site/assemble.sh` copies this directory to `assets/brand/` of the
-assembled site, so the landing page, the social card, and the favicons resolve
+assembled site, so the site, the social card, and the favicons resolve
 on <https://ferrohealth.eu/>.
 
 ## GitHub

@@ -90,7 +90,7 @@ export default ({ figures }) => ({
           ],
           [
             'FerroPIX',
-            '<code>ihe-iti</code>, the IHE identity profiles, and <code>nl-generic-functions</code>, the Dutch Generic Functions.',
+            '<code>ihe-iti</code>, IHE identity profiles, and <code>nl-generic-functions</code>, Dutch Generic Functions.',
             [['Crates', 'https://ferropix.eu/docs/crates/index.html']],
           ],
           [

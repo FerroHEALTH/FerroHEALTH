@@ -49,7 +49,7 @@ ${lines(rows)}</div>
           lines([
             [
               'Works with',
-              'Any openEHR server. The layout is kept apart from the template, so a new version of the template does not undo it.',
+              'An openEHR server, over the openEHR REST API. The layout is kept apart from the template, so a new version of the template does not undo it.',
             ],
             [
               'Find it at',

@@ -11,48 +11,52 @@ const week = [
   ['Hospital', 'Friday', 'New medicine started'],
   ['Pharmacy', 'Friday', 'Medicine handed out'],
 ];
-const down = '<svg width="18" height="46" viewBox="0 0 18 46" aria-hidden="true"><path d="M9 2v40M2 34l7 8 7-8"/></svg>';
+const arrow = '<svg width="18" height="46" viewBox="0 0 18 46" aria-hidden="true"><path d="M9 2v40M2 34l7 8 7-8"/></svg>';
 const journey = `<figure class="week" role="img" aria-label="One week of one patient. On Monday the general practice measures a blood pressure of 152 over 94, on Wednesday the laboratory finds a normal kidney function, on Friday the hospital starts a medicine and the pharmacy hands it out. All four are entries in one record.">
 ${week
   .map(
     ([place, day, entry]) =>
-      `<div><p class="place">${place}</p>${down}<div class="entry"><p>${day}</p><p class="main">${entry}</p></div></div>`,
+      `<div><p class="place">${place}</p>${arrow}<div class="entry"><p>${day}</p><p class="main">${entry}</p></div></div>`,
   )
   .join('\n')}
 </figure>
 <p class="week-says">One patient, one record.</p>`;
 
-// The map: boxes at fixed places, and the arrows between them, once for a wide and once for a narrow page.
-const head = (x, y, turn) => `<path class="head" d="M0 0l-5-9h10z" transform="translate(${x} ${y})${turn ? ` rotate(${turn})` : ''}"/>`;
-const downTo = (x, from, to, both) => `<path d="M${x} ${from}V${to}"/>${head(x, to)}${both ? head(x, from, 180) : ''}`;
-const rightTo = (y, from, to) => `<path d="M${from} ${y}H${to}"/>${head(to, y, -90)}`;
-const wires = (kind, width, height, paths) =>
-  `<svg class="wires ${kind}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true">${paths.join('')}</svg>`;
+// The map: the arrows between its boxes, once for a wide and once for a narrow page. A place across is a
+// share of the drawing's width, as in site.css, so the drawing takes any width and its text keeps its size.
+const wires = (kind, width, paths) => {
+  const across = (x) => `${((x / width) * 100).toFixed(2)}%`;
+  const at = (x, content) => `<svg x="${across(x)}">${content}</svg>`;
+  const head = (y, turn) => `<path class="head" d="M0 0l-5-9h10z" transform="translate(0 ${y})${turn ? ` rotate(${turn})` : ''}"/>`;
+  const down = (x, from, to, both) => at(x, `<path d="M0 ${from}V${to}"/>${head(to)}${both ? head(from, 180) : ''}`);
+  const right = (y, from, to) => `<line x1="${across(from)}" x2="${across(to)}" y1="${y}" y2="${y}"/>${at(to, head(y, -90))}`;
+  return `<svg class="wires ${kind}" aria-hidden="true">${paths(down, right).join('')}</svg>`;
+};
 const place = (where, title, more) => `<div class="out ${where}"><b>${title}</b><span>${more}</span></div>`;
 const server = (where, name, does) =>
   `<div class="server ${where} is-${name.toLowerCase()}">${mark(name, ' small')}<span><b>${name}</b><br>${does}</span></div>`;
 const map = `<figure class="map" role="img" aria-label="Apps use FerroTASK, FerroEHR and FerroFED. FerroTASK, FerroFED and FerroBRIDGE read and write in FerroEHR, which keeps the health record. FerroFED and other organisations ask each other for records, and FerroFED reads documents from FerroBRIDGE. FerroBRIDGE exchanges data with systems that use HL7 FHIR, HL7 Version 2 and OMOP.">
-${wires('broad', 1200, 318, [
-  downTo(170, 66, 106),
-  downTo(385, 66, 230),
-  downTo(480, 66, 106),
-  downTo(680, 67, 106, true),
-  downTo(1030, 67, 106, true),
-  rightTo(149, 770, 858),
-  downTo(170, 190, 230),
-  downTo(600, 190, 230),
-  downTo(1030, 190, 230),
+${wires('broad', 1200, (down, right) => [
+  down(170, 66, 106),
+  down(385, 66, 230),
+  down(480, 66, 106),
+  down(680, 67, 106, true),
+  down(1030, 67, 106, true),
+  right(149, 770, 858),
+  down(170, 190, 230),
+  down(600, 190, 230),
+  down(1030, 190, 230),
 ])}
-${wires('narrow', 350, 322, [
-  downTo(54, 58, 94),
-  downTo(114, 58, 234),
-  downTo(134, 58, 94),
-  downTo(200, 59, 94, true),
-  downTo(303, 59, 94, true),
-  rightTo(145, 229, 241),
-  downTo(54, 194, 234),
-  downTo(175, 194, 234),
-  downTo(296, 194, 234),
+${wires('narrow', 350, (down, right) => [
+  down(54, 58, 94),
+  down(114, 58, 234),
+  down(134, 58, 94),
+  down(200, 59, 94, true),
+  down(303, 59, 94, true),
+  right(145, 229, 241),
+  down(54, 194, 234),
+  down(175, 194, 234),
+  down(296, 194, 234),
 ])}
 ${place('apps', 'Apps', 'of hospital and patient')}
 ${place('others', 'Other organisations', 'and their records')}

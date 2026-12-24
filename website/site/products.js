@@ -127,7 +127,7 @@ export const products = [
         'Written to our own Task Planning and decision support drafts, with rules in the openEHR Expression Language.',
       ],
       ['Stores', 'No clinical record of its own: results go back into the record.'],
-      ['Console', 'The operations part is built, the part for definitions is planned.'],
+      ['Console', 'Overview, running plans, queues and the lists of definitions. Pages to write and approve plans are planned.'],
     ],
   },
 ];

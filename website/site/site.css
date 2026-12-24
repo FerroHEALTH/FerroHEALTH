@@ -3,7 +3,6 @@
 /* Only what this site draws beyond @ferrohealth/site: the week, the list of products, the map. */
 .tile { flex: none; width: 46px; height: 46px; padding: 4px; border-radius: 6px; background: #ffffff; }
 .tile.small { width: 38px; height: 38px; padding: 3px; }
-.whole { white-space: nowrap; }
 .light { font-weight: 400; color: var(--soft); }
 
 /* One week of one patient, four entries of one record. */
@@ -28,8 +27,6 @@
 .products a:focus-visible { outline: none; }
 .products a:focus-visible::after { outline: 3px solid var(--link); }
 .products span { flex: 1 1 280px; color: var(--soft); }
-.stands { margin-top: 26px; }
-.stands li { padding-block: 14px; border-top: 1px solid var(--line); }
 
 /* A product beside its drawing. */
 .product > .about { flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px; }

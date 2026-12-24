@@ -18,10 +18,15 @@
 .week-says { margin-top: 22px; font-size: clamp(1.3125rem, 1.0625rem + 0.75vw, 1.75rem); font-weight: 600; line-height: 1.35; }
 
 .products { margin-top: -13px; font-size: 21px; line-height: 1.4; }
-.products li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; padding-block: 13px; }
+.products li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; padding-block: 13px; }
 .products li + li { border-top: 1px solid var(--line); }
 .products a { flex: 0 0 232px; display: flex; align-items: center; gap: 16px; color: inherit; font-weight: 650; text-decoration: none; }
-.products a:hover { text-decoration: underline; }
+/* The whole row leads to the product. */
+.products a::after { content: ""; position: absolute; inset: 0 -12px; border-radius: 6px; }
+.products li:hover { box-shadow: -12px 0 var(--quiet), 12px 0 var(--quiet); background: var(--quiet); }
+.products li:hover a, .products a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.products a:focus-visible { outline: none; }
+.products a:focus-visible::after { outline: 3px solid var(--link); }
 .products span { flex: 1 1 280px; color: var(--soft); }
 .stands { margin-top: 26px; }
 .stands li { padding-block: 14px; border-top: 1px solid var(--line); }
@@ -32,12 +37,12 @@
 .product .site { display: flex; align-items: center; min-height: 44px; }
 .product .note { margin: 0; }
 
-/* The map: boxes at fixed places over the arrows, in two layouts. */
+/* The map, in two layouts: places across are shares of its width, places down are fixed, and the arrows follow (pages/index.js). */
 .across { flex-direction: column; flex-wrap: nowrap; gap: 36px; }
 .section-top { display: flex; flex-wrap: wrap; gap: 14px 48px; }
 .section-top h2 { flex: 1 1 260px; }
 .section-top .body { flex: 999 1 min(620px, 100%); }
-.map { position: relative; width: 1200px; height: 318px; font-size: 16px; line-height: 1.28; }
+.map { position: relative; height: 318px; font-size: 16px; line-height: 1.28; }
 .map > div { position: absolute; display: flex; align-items: center; border-radius: 6px; }
 .map b { font-size: 19px; }
 .out { flex-direction: column; justify-content: center; text-align: center; background: var(--quiet); color: var(--soft); font-size: 14px; }
@@ -46,19 +51,17 @@
 .map .ehr { justify-content: center; border-color: #b7431b; background: #b7431b; color: #ffffff; }
 .ehr .tile { background: none; }
 .map .ehr b { font-size: 22px; }
-.wires { position: absolute; inset: 0; fill: none; stroke: var(--soft); stroke-width: 2; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--soft); stroke-width: 2; }
 .wires .head { fill: var(--soft); stroke: none; }
+.wires svg { overflow: visible; }
 .wires.narrow { display: none; }
-.apps { left: 0; top: 0; width: 550px; height: 66px; }
-.others { left: 580px; top: 0; width: 240px; height: 66px; }
-.formats { left: 860px; top: 0; width: 340px; height: 66px; }
-.task, .fed, .bridge { top: 108px; width: 340px; height: 82px; }
-.fed { left: 430px; }
-.bridge { left: 860px; }
-.map .ehr { left: 0; top: 232px; width: 1200px; height: 86px; }
-@media (max-width: 1239px) { .map { zoom: 0.83; } }
-@media (max-width: 1035px) { .map { zoom: 0.7; } }
-@media (max-width: 880px) { .map { zoom: 0.6; } }
+.apps { left: 0; top: 0; width: 45.83%; height: 66px; }
+.others { left: 48.33%; top: 0; width: 20%; height: 66px; }
+.formats { left: 71.67%; top: 0; width: 28.33%; height: 66px; }
+.task, .fed, .bridge { top: 108px; width: 28.33%; height: 82px; }
+.fed { left: 35.83%; }
+.bridge { left: 71.67%; }
+.map .ehr { left: 0; top: 232px; width: 100%; height: 86px; }
 
 .services { padding: clamp(18px, 2.4vw, 28px); border-radius: 6px; background: var(--quiet); }
 .services h3 { margin: 0 0 18px; font-size: 19px; line-height: 1.4; }
@@ -77,25 +80,36 @@
   .week > :first-child .entry, .week > :last-child .entry { border-radius: 0; }
   .week > :first-child .place { border-radius: 8px 8px 0 0; }
   .week > div:last-child .entry { border-radius: 0 0 8px 8px; }
-  .map { zoom: 1; width: 350px; height: 322px; font-size: 12px; }
+}
+@media (max-width: 959px) {
+  .map { height: 322px; font-size: 12px; }
   .wires.broad { display: none; }
   .wires.narrow { display: block; }
   .out span { display: none; }
   .map .out b { font-size: 16px; line-height: 1.2; }
-  .map .others b { font-size: 14px; }
   .map .server b { font-size: 15px; }
   .map .ehr b { font-size: 19px; }
   .server { flex-direction: column; justify-content: center; gap: 4px; padding: 6px 4px; text-align: center; }
   .map .ehr { flex-direction: row; font-size: 16px; }
   .server .tile { width: 26px; height: 26px; padding: 2px; }
-  .apps { width: 144px; height: 58px; }
-  .others { left: 152px; width: 98px; height: 58px; }
-  .formats { left: 258px; width: 92px; height: 58px; }
+  .apps { width: 41.14%; height: 58px; }
+  .others { left: 43.43%; width: 28%; height: 58px; }
+  .formats { left: 73.71%; width: 26.29%; height: 58px; }
   .formats b { display: none; }
   .formats span { display: block; padding-inline: 2px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.25; }
-  .task, .fed, .bridge { top: 96px; width: 108px; height: 98px; }
-  .fed { left: 121px; }
-  .bridge { left: 242px; }
-  .map .ehr { top: 236px; width: 350px; height: 86px; }
+  .task, .fed, .bridge { top: 96px; width: 30.86%; height: 98px; }
+  .fed { left: 34.57%; }
+  .bridge { left: 69.14%; }
+  .map .ehr { top: 236px; height: 86px; }
 }
-@media (max-width: 389px) { .map { zoom: 0.8; } }
+@media (min-width: 600px) and (max-width: 959px) {
+  .map { font-size: 15px; }
+  .map .server b { font-size: 19px; }
+  .formats span { font-size: 16px; }
+}
+@media (max-width: 599px) { .map .others b { font-size: 14px; } }
+@media (max-width: 389px) {
+  .map .server b, .map .others b, .formats span { font-size: 12px; }
+  .map .ehr b { font-size: 17px; }
+  .map .task, .map .fed, .map .bridge { font-size: 11px; }
+}

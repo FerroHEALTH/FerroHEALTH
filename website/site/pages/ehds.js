@@ -138,7 +138,7 @@ export default async ({ record }) => {
         id: 'ferroterm',
         body:
           text(
-            'Loads the code systems of the draft format and the value sets of MyHealth@EU. You get each from its publisher, with the licence it needs. Our tests use small made-up files.',
+            'Has a loader for each code system the draft format names, and for the value sets of MyHealth@EU. You get each from its publisher, with the licence it needs. Our tests use made-up or freely licensed files, not the releases themselves.',
           ) +
           of('FerroTERM') +
           more(['Loading the code systems', 'https://ferroterm.eu/docs/operate/loading-eehrxf.html']),

@@ -93,8 +93,8 @@ const words = [
   [/^MyHealth@EU catalogue v/, 'MyHealth@EU requirements, self-assessed, '],
   [/^NCP API (\S+) search/, 'Searches of a national contact point answered, $1'],
   [/^EEHRxF Annex X identifiers/, 'Identifier types of the draft exchange format'],
-  [/^MyHealth@EU MVC (\S+) import/, 'MyHealth@EU value set catalogue $1 imported'],
-  [/^EEHRxF draft (\S+) Art 6/, 'Code systems of the draft exchange format of $1 loaded'],
+  [/^MyHealth@EU MVC (\S+) import/, 'Value sets of a made-up package in the form of the MyHealth@EU catalogue $1, imported and answered'],
+  [/^EEHRxF draft (\S+) Art 6/, 'Code systems of the draft exchange format of $1, each loader tested with made-up or freely licensed files'],
   [/^EUDI PID Rulebook/, 'Attributes of the identity wallet, PID Rulebook'],
   [/^OpenID4VP (\S+) negative tests/, 'Faulty wallet answers refused, OpenID4VP $1'],
 ];

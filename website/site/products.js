@@ -36,12 +36,12 @@ export const products = [
       ],
       [
         'Runs on',
-        'Ordinary hardware, without a database. A full SNOMED CT edition fits.',
+        'Ordinary hardware, without a database server. A full SNOMED CT edition fits.',
         [['Measured', 'https://ferroterm.eu/benchmarks.html']],
       ],
       [
         'Compared',
-        'With other terminology servers, on the same machine.',
+        'With other terminology servers, by features, from each project’s own documentation.',
         [['Comparison', 'https://ferroterm.eu/comparison.html']],
       ],
     ],

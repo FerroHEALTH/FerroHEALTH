@@ -54,8 +54,8 @@ export const products = [
     text: 'Carries records between openEHR and HL7 FHIR, takes in HL7 Version 2 messages with a mapping you write, and fills an OMOP database for research.',
     facts: [
       ['Speaks', 'HL7 FHIR both ways, HL7 Version 2 in, OMOP out, and the openEHR REST API to the record.'],
-      ['Translations', 'FHIRconnect for FHIR and OMOCL for OMOP: files checked against published schemas.'],
-      ['Stores', 'Nothing on the FHIR side. The research load writes typed rows into your database.'],
+      ['Translations', 'FHIRconnect for FHIR and OMOCL for OMOP: files that you can read, check and change.'],
+      ['Stores', 'No clinical record. It keeps a map of identities and its own state, and the research load writes typed rows into your database.'],
       ['Works with', 'An openEHR server, over the openEHR REST API. Tested with FerroEHR.'],
       [
         'Publishes',
@@ -118,7 +118,7 @@ export const products = [
     // Its domain serves no page yet.
     site: `${GH}/FerroTASK`,
     book: `${GH}/FerroTASK/tree/main/docs`,
-    line: 'Shows which care tasks are due, and for whom',
+    line: 'Knows which care tasks are due, and for whom',
     text: 'Runs a care plan step by step: which tasks are due, who does them, and what the rules advise when a result comes in.',
     facts: [
       ['Speaks', 'openEHR REST API and AQL, and CDS Hooks for advice inside a record system.'],

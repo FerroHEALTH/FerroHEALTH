@@ -29,31 +29,28 @@ const wires = (kind, width, paths) => {
   const at = (x, content) => `<svg x="${across(x)}">${content}</svg>`;
   const head = (y, turn) => `<path class="head" d="M0 0l-5-9h10z" transform="translate(0 ${y})${turn ? ` rotate(${turn})` : ''}"/>`;
   const down = (x, from, to, both) => at(x, `<path d="M0 ${from}V${to}"/>${head(to)}${both ? head(from, 180) : ''}`);
-  const right = (y, from, to) => `<line x1="${across(from)}" x2="${across(to)}" y1="${y}" y2="${y}"/>${at(to, head(y, -90))}`;
-  return `<svg class="wires ${kind}" aria-hidden="true">${paths(down, right).join('')}</svg>`;
+  return `<svg class="wires ${kind}" aria-hidden="true">${paths(down).join('')}</svg>`;
 };
 const place = (where, title, more) => `<div class="out ${where}"><b>${title}</b><span>${more}</span></div>`;
 const server = (where, name, does) =>
   `<div class="server ${where} is-${name.toLowerCase()}">${mark(name, ' small')}<span><b>${name}</b><br>${does}</span></div>`;
-const map = `<figure class="map" role="img" aria-label="Apps use FerroTASK, FerroEHR and FerroFED. FerroTASK, FerroFED and FerroBRIDGE read and write in FerroEHR, which keeps the health record. FerroFED and other organisations ask each other for records, and FerroFED reads documents from FerroBRIDGE. FerroBRIDGE exchanges data with systems that use HL7 FHIR, HL7 Version 2 and OMOP.">
-${wires('broad', 1200, (down, right) => [
+const map = `<figure class="map" role="img" aria-label="Apps use FerroTASK, FerroEHR and FerroFED. FerroTASK, FerroFED and FerroBRIDGE read and write in FerroEHR, which keeps the health record. FerroFED and other organisations ask each other for records. FerroBRIDGE exchanges data with systems that use HL7 FHIR, HL7 Version 2 and OMOP.">
+${wires('broad', 1200, (down) => [
   down(170, 66, 106),
   down(385, 66, 230),
   down(480, 66, 106),
   down(680, 67, 106, true),
   down(1030, 67, 106, true),
-  right(149, 770, 858),
   down(170, 190, 230),
   down(600, 190, 230),
   down(1030, 190, 230),
 ])}
-${wires('narrow', 350, (down, right) => [
+${wires('narrow', 350, (down) => [
   down(54, 58, 94),
   down(114, 58, 234),
   down(134, 58, 94),
   down(200, 59, 94, true),
   down(303, 59, 94, true),
-  right(145, 229, 241),
   down(54, 194, 234),
   down(175, 194, 234),
   down(296, 194, 234),

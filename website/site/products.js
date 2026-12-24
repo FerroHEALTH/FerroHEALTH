@@ -51,12 +51,12 @@ export const products = [
     site: 'https://ferrobridge.eu/',
     book: 'https://ferrobridge.eu/docs/',
     line: 'Translates between record formats',
-    text: 'Carries records between openEHR and HL7 FHIR, takes in HL7 Version 2 messages, and fills an OMOP database for research.',
+    text: 'Carries records between openEHR and HL7 FHIR, takes in HL7 Version 2 messages with a mapping you write, and fills an OMOP database for research.',
     facts: [
       ['Speaks', 'HL7 FHIR both ways, HL7 Version 2 in, OMOP out, and the openEHR REST API to the record.'],
       ['Translations', 'FHIRconnect for FHIR and OMOCL for OMOP: files checked against published schemas.'],
       ['Stores', 'Nothing on the FHIR side. The research load writes typed rows into your database.'],
-      ['Works with', 'Any openEHR server.'],
+      ['Works with', 'An openEHR server, over the openEHR REST API. Tested with FerroEHR.'],
       [
         'Publishes',
         '<code>fhir-types</code>, <code>ferrobridge-term</code> and <code>eehrxf</code>, the European exchange format.',
@@ -87,10 +87,10 @@ export const products = [
     text: 'Links the patient numbers of different organisations. Where it is not sure, a person compares and decides.',
     facts: [
       ['Speaks', 'IHE PIXm, PDQm, PMIR and XCPD, and HL7 Version 2 (ITI-8, ITI-9, ITI-21 and ITI-10).'],
-      ['Protects', 'It makes the pseudonym a record carries, so the record holds no identifying number.'],
+      ['Protects', 'It can make the pseudonym a record carries, so the record holds no identifying number.'],
       [
         'Publishes',
-        '<code>ihe-iti</code>, the IHE identity profiles, and <code>nl-generic-functions</code>, the Dutch Generic Functions.',
+        '<code>ihe-iti</code>, IHE identity profiles, and <code>nl-generic-functions</code>, Dutch Generic Functions.',
       ],
     ],
   },
@@ -106,7 +106,7 @@ export const products = [
         'Sign-in',
         'Behind Keycloak, Microsoft Entra ID, Okta, ZITADEL or another OpenID Connect provider, or a European identity wallet.',
       ],
-      ['For', 'Any FHIR or openEHR server.'],
+      ['For', 'FHIR and openEHR servers that check its tokens.'],
       [
         'Publishes',
         '<code>ferrohealth-smart</code>, with which every product checks access, <code>ferrohealth-authz</code>, the rules, and <code>ferrohealth-session</code>, the consoles’ sign-in.',

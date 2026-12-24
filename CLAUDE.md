@@ -27,7 +27,7 @@ Launch 2.x authorization server, a product again by the owner's decision of
 2026-11-17 and a released server; its repository also publishes the
 `ferrohealth-smart`, `ferrohealth-authz` and `ferrohealth-session` crates
 every product checks its callers with, each on its own tags, so
-`render-releases.sh` reads FerroSMART's release from the server's
+`figures.json` reads FerroSMART's release from the server's
 `ferrosmart-v*` tags; its hue is its yellow, `#78350F` on a light ground and
 `#FBBF24` on a dark one). A product stays in its own lane: FerroEHR implements no
 FHIR, OMOP, federation or IHE profile, and when a product needs another's
@@ -66,14 +66,17 @@ in step.
 
 ## Repo map
 
-- `website/landing/`: the page. `index.html`, `style.css`, `404.html`,
-  `robots.txt`, `sitemap.xml`, `.well-known/security.txt`, `CNAME`, and
-  `assets/products/` (a copy of each product's own mark, with provenance in the
-  README there).
+- `website/site/`: the site's pages. `pages/*.js`, one module per page, written
+  with the parts of `@ferrohealth/site` (FerroUI's `site/README.md`, pinned in
+  `website/package.json`); `products.js`, `drawings.js` and `measures.js`, what
+  the pages say of each product; `figures.json`, the releases and badges they
+  read; `site.css`, only what this site draws beyond the package;
+  `addresses.txt`, every address that has to answer; and `public/`, the files
+  served as they are (`CNAME`, `robots.txt`, `.well-known/security.txt`,
+  `assets/products/` with a copy of each product's own mark).
 - `website/book/`: the family book (mdBook), built into `/docs/`.
-  `book.toml`, `src/` (one page per family topic, `SUMMARY.md`,
-  `revisions.md`), and `theme/` (the brand recolour and the empty
-  `fonts/fonts.css` that keeps mdBook's web fonts out).
+  `book.toml` and `src/` (one page per family topic, `SUMMARY.md`,
+  `revisions.md`). Its theme is the package's, written at assembly.
 - `assets/brand/`: the FerroHEALTH mark, the icon and lockup variants, the
   favicon set, the social cards, the GitHub avatar, and `tokens.css`.
   `assets/brand/README.md` is the brand authority.
@@ -85,8 +88,8 @@ in step.
   the book included. `scripts/site/toolchain.sh` pins mdbook, mdbook-lint and
   lychee at FerroEHR's versions, and `scripts/site/book-csp.sh` gives each
   book page its hashed Content-Security-Policy.
-  `scripts/site/render-releases.sh` fills every figure a product moves, from the
-  GitHub API, and is shared with the refresh workflow.
+  `ferrohealth-site figures` reads every figure a product moves again, here and
+  in the refresh workflow.
 - `scripts/diagrams/`: the diagram generator. Boxes and edges are declared;
   the script asserts no overlap, no crossing and no label on anything before it
   writes. `scripts/brand/hue-distance.py` scores a product hue against the
@@ -115,18 +118,20 @@ in step.
   pins, open one pull request, auto-merge once a maintainer approves its
   held runs), `family-e2e.yml` (the family
   end-to-end lane, which `ci.yml` calls for a change that reaches it, with one
-  issue for a red run outside a pull request) and
-  `pin-freshness.yml` (one issue per product image pin behind its latest
-  release, weekly).
+  issue for a red run outside a pull request) `pin-freshness.yml` (one issue per product image pin, or the pin of the
+  site's package, behind its latest release, weekly) and `links.yml` (one issue
+  for dead links to the family's own pages, weekly).
 
 ## Build and check
 
 ```bash
+npm ci --prefix website --ignore-scripts  # the site's package
 mdbook-lint lint website/book/src         # the pinned tools: scripts/site/toolchain.sh
 scripts/site/assemble.sh _site
 scripts/checks/internal-links.sh _site
 scripts/checks/csp.sh _site
-lychee --offline --include-fragments --root-dir "$PWD/_site" './_site/**/*.html'
+lychee --offline --include-fragments --index-files index.html --root-dir "$PWD/_site" './_site/**/*.html'
+scripts/checks/family-links.sh _site      # opens the links to the family
 scripts/checks/book-revisions.sh
 scripts/checks/db-transport.sh --self-test && scripts/checks/db-transport.sh
 scripts/render/ehds-pages.sh --check
@@ -156,10 +161,11 @@ and narrow.
   EHDS Regulation conflicts with an openEHR or other standard's text, the
   Regulation wins, and EHDS work is never reverted to pass a conformance row
   (owner 2026-11-09, `ehds-above-openehr.md`).
-- **Nothing loads from another origin.** The page's CSP is `default-src 'self'`,
-  carried in a `<meta http-equiv>` because GitHub Pages sets no response
-  headers. No web font, no analytics, no CDN, no hotlinked image, no inline
-  `<style>` and no `style=` attribute. The book holds the same origin rule;
+- **Nothing loads from another origin.** The site's own pages run no script and
+  carry no inline style: the policy `@ferrohealth/site` writes into each, in a
+  `<meta http-equiv>` because GitHub Pages sets no response headers, allows
+  neither. No analytics, no CDN, no hotlinked image; the typeface is served from
+  the site. The book holds the same origin rule;
   mdBook's own inline scripts and style attributes run only because each page's
   policy names them by SHA-256, written by `scripts/site/book-csp.sh`, never
   through `'unsafe-inline'` (`.claude/rules/site.md` § The family book).
@@ -171,26 +177,15 @@ and narrow.
   a law citation quotes the Official Journal and links EUR-Lex (the vendored
   corpus is FerroEHR's `docs/law/`).
 - **Never type a version or a status.** A fact a product moves (its latest
-  release, the release date, the last push, whether it has a repository at all)
-  carries a `data-rel`, `data-rel-date`, `data-pushed` or `data-repo`
-  marker and is filled by `scripts/site/render-releases.sh` from
-  that product's repository. Every figure in the EHDS section is a product's
-  own CI badge behind a `data-badge` and `data-badge-label` marker, and the
-  section never says certified, compliant, conformant or ready
+  release, the release date, the last push, a figure its CI measured) is read
+  from `website/site/figures.json`, which every assembly reads again from the
+  product's repository. Every figure on the EHDS page is a product's own CI
+  badge, and the page never says certified, compliant, conformant or ready
   (`.claude/rules/site.md`). The committed value is real, and
   `.github/workflows/refresh.yml` moves it through a pull request that
   auto-merges once a maintainer approves its held runs, when a product
   releases. `scripts/checks/no-typed-version.sh` fails the build
-  on a version outside a marker, in the page and the diagram.
-- **A planned product is a dashed card, and says only what it is for.** It
-  names the product, the job and the intended standards, links its repository
-  and its `LICENSE`, shows the domain as text until it serves a page, and
-  carries one `data-repo` badge that renders "code moved <day>" from the
-  repository's last push ("no repository yet" from a 404). Its mark and hue are
-  copied from its repository like any other product's. It has no row in the
-  status table. When it publishes a first release, the refresh pull request
-  renders the tag; that is the signal to move the card into the released grid,
-  link its site, and add it to the status table.
+  on a typed version, in the pages, the diagram and the book.
 - **Say what is true about a product, and let its own site carry the detail.**
   A specification version, a database version, a FHIR release name, a code
   system list or a crate list moves with a product release and belongs on that
@@ -286,7 +281,7 @@ always.
 - @assets/brand/README.md: the brand authority (the mark, the palette, the
   usage rules, the raster pipeline).
 - @README.md: what the repository is, how to build it, and how it deploys.
-- `website/landing/assets/products/README.md`: where each product mark came
+- `website/site/public/assets/products/README.md`: where each product mark came
   from.
 - The product sites carry the detail this page links to:
   <https://ferroforms.eu>, <https://ferroehr.eu>, <https://ferroterm.eu>,

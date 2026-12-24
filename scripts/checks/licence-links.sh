@@ -20,9 +20,11 @@ cd "$root" || exit 1
 
 readonly PRODUCTS=(FerroFORMS FerroEHR FerroTERM FerroBRIDGE FerroPIX FerroFED FerroTASK FerroSMART)
 readonly LIBRARIES=(FerroAUDIT FerroUI FerroSYS)
-# The landing page and the family book's licensing page each name every
-# product and shared library, so each links every one's own LICENSE.
-readonly PAGES=(website/landing/index.html website/book/src/licensing.md)
+# The family book's licensing page names every product and shared library, so
+# it links every one's own LICENSE. The site's licence page builds its links
+# from the names, so it has to hold each name.
+readonly PAGES=(website/book/src/licensing.md)
+readonly SITE_PAGE=website/site/pages/licence.js
 
 # A generic BUSL-1.1 copy, wherever it is hosted. This script and the rules that
 # state the rule quote the pattern, so they check themselves against everything
@@ -48,7 +50,7 @@ while IFS= read -r file; do
     echo "  Link that product's own LICENSE; the boilerplate states no terms." >&2
     fail=1
   done <<< "$hits"
-done <<< "$(git ls-files '*.md' '*.html' '*.css' '*.svg' '*.txt' '*.yml' '*.json')"
+done <<< "$(git ls-files '*.md' '*.html' '*.js' '*.css' '*.svg' '*.txt' '*.yml' '*.json')"
 
 for page in "${PAGES[@]}"; do
   for product in "${PRODUCTS[@]}" "${LIBRARIES[@]}"; do
@@ -60,6 +62,18 @@ for page in "${PAGES[@]}"; do
     fi
   done
 done
+
+for product in "${PRODUCTS[@]}" "${LIBRARIES[@]}"; do
+  if ! grep -qF -- "'$product'" "$SITE_PAGE"; then
+    echo "licence-links: $SITE_PAGE does not link the LICENSE of $product." >&2
+    fail=1
+  fi
+done
+# shellcheck disable=SC2016 # the template literal is the text looked for
+if ! grep -qF -- '`${GH}/${name}/blob/main/LICENSE`' "$SITE_PAGE"; then
+  echo "licence-links: $SITE_PAGE does not build its links to each product's own LICENSE." >&2
+  fail=1
+fi
 
 if [[ "$fail" -ne 0 ]]; then
   exit 1

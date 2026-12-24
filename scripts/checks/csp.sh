@@ -8,7 +8,7 @@
 #
 #   scripts/checks/csp.sh _site
 #
-# For each HTML page, the landing page and every page of the family book:
+# For each HTML page, the site's own and every page of the family book:
 #
 #   * exactly one CSP <meta>, before the first <script>, <style> and <link>;
 #   * no 'unsafe-inline' and no 'unsafe-eval', and every source in the policy
@@ -54,7 +54,8 @@ while IFS= read -r page; do
         push @bad, "$name allows $s";
       }
     }
-    push @bad, "no default-src \x27self\x27" unless $dir{"default-src"} && $dir{"default-src"}{"\x27self\x27"};
+    push @bad, "default-src is neither \x27self\x27 nor \x27none\x27"
+      unless $dir{"default-src"} && ($dir{"default-src"}{"\x27self\x27"} || $dir{"default-src"}{"\x27none\x27"});
     my $script = $dir{"script-src"} // $dir{"default-src"};
     my $style = $dir{"style-src"} // $dir{"default-src"};
 

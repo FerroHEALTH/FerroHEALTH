@@ -17,8 +17,7 @@ Verbatim copies of each product's primary icon, taken from that product's own
 | `ferrotask-icon.svg` | <https://github.com/FerroHEALTH/FerroTASK> `assets/brand/ferrotask-icon.svg` |
 | `ferrosmart-icon.svg` | <https://github.com/FerroHEALTH/FerroSMART> `assets/brand/ferrosmart-icon.svg` |
 
-The landing page's Content Security Policy is `default-src 'self'`, so the page
-loads no image from another origin. That is why these are copies. Refresh a file
+The site's Content Security Policy allows no image from another origin. That is why these are copies. Refresh a file
 from its source when that product changes its mark, and never edit one here.
 Each mark belongs to its own project and keeps that project's licence.
 
@@ -38,5 +37,5 @@ carried since it opened; the copy here dates from 2026-11-17, when the owner
 made FerroSMART a product again.
 
 FerroSYS is a set of shared crates and carries no product mark here: its
-steel lockup lives in its own repository's `assets/brand/`, and the page shows
-it as a library card with no mark.
+steel lockup lives in its own repository's `assets/brand/`, and the site shows
+it among the libraries with no mark.

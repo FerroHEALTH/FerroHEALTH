@@ -34,34 +34,37 @@ Look at the page before calling it right: light and dark, wide and narrow.
 ```
 assets/brand/              the FerroHEALTH mark, lockups, favicons, social card, palette
 assets/diagrams/           the architecture diagram, self-contained and theme-adaptive
-website/landing/           the site: one page, its stylesheet, and its static files
-  assets/products/         a copy of each product's own mark, for the product cards
+website/site/              the site's pages, built with @ferrohealth/site (FerroUI's site/README.md)
+  public/                  files served as they are, a copy of each product's own mark among them
+  figures.json             every figure a product moves, read again at each assembly
+  addresses.txt            every address that has to answer
 website/book/              the family book (mdBook), published at /docs/
 scripts/site/assemble.sh   builds the site and the book the way GitHub Pages serves them
 scripts/site/toolchain.sh  pins mdbook, mdbook-lint and lychee for the book
-scripts/site/render-releases.sh  fills every figure a product moves, from the GitHub API
 scripts/diagrams/          draws the architecture diagram from declarations, with geometry checks
 scripts/brand/             scores a product hue against the hues the family owns
 scripts/checks/            what CI runs against the repository and the assembled site
 .github/workflows/pages.yml    build on every push and pull request, deploy from main
-.github/workflows/refresh.yml  re-render the committed fallbacks, one auto-merged pull request
+.github/workflows/refresh.yml  read the committed figures again, one auto-merged pull request
 ```
 
 ### What assemble.sh renders
 
-`assemble.sh` copies the landing directory and the brand directory into one
-tree, and renders two things:
+`assemble.sh` needs the site's package once (`npm ci --prefix website
+--ignore-scripts`), and then:
 
-- every figure a product or a shared library moves, through
-  `render-releases.sh` and the GitHub API: the latest release tag (the status
-  table, the card badges, the image tag in the quick start), the day it was
-  published, and the day of the last push.
-  Without a token the page keeps the values committed in `index.html`, which
-  are real and exactly as stale as the checkout.
-- `sitemap.xml`'s `lastmod`, from the commit being deployed, with one entry
-  per book page.
-- the family book, with the mdbook pinned in `scripts/site/toolchain.sh`,
-  each page then given its own hashed Content-Security-Policy.
+- reads every figure a product or a shared library moves into
+  `website/site/figures.json`, from the GitHub API and the products' badges.
+  Without a token or a network the file keeps its committed values, which are
+  real and exactly as stale as the checkout;
+- builds the pages of `website/site/`;
+- builds the family book, with the mdbook pinned in `scripts/site/toolchain.sh`
+  and the package's theme, each page then given its own hashed
+  Content-Security-Policy;
+- writes `sitemap.xml`, one entry per page, with the date of the commit being
+  deployed;
+- checks the result: no script or inline style on the site's pages, nothing
+  from another host, and every address of `addresses.txt` answered.
 
 The architecture diagram is one file, drawn by a generator that refuses to place anything on
 anything else, and reusable anywhere:
@@ -79,31 +82,28 @@ any product or shared library reaches the page without a commit here.
 Every fact on the page that a product can move is rendered, and everything
 else is a design commitment or lives on the product's own site:
 
-- **Rendered:** the latest release, its date, and the last push per product,
-  by `scripts/site/render-releases.sh` at every deploy. For a planned product,
-  or a shared library with no release yet, the same script renders the day its
-  code last moved, so the first refresh pull request that renders a release
-  tag is the signal to move a planned card into the released set.
-- **Refreshed:** `.github/workflows/refresh.yml` runs the same script over the
-  committed `index.html` every six hours. When a value moved it opens one pull
+- **Read at every deploy:** the latest release, its date and the last push per
+  product, and the badges its CI writes.
+- **Refreshed:** `.github/workflows/refresh.yml` does the same for the
+  committed `figures.json` every six hours. When a value moved it opens one pull
   request on `chore/refresh-release-fallbacks`, dispatches the required checks
   onto it, and enables auto-merge, so the checkout follows the products with
   nobody typing a version.
 - **Guarded:** `scripts/checks/no-typed-version.sh` fails CI on a version-like
-  token outside a rendered marker, in the page and the diagram. A specification
+  token in the pages, the diagram and the book. A specification
   version, a database version, a FHIR release name, a code system list or a
-  crate list is not on this page at all; the product's site carries the pin.
+  crate list is not on this site at all; the product's site carries the pin.
 
 The custom domain is configured in the repository's Pages settings, and
-`website/landing/CNAME` travels with the artifact so the domain survives a
+`website/site/public/CNAME` travels with the artifact so the domain survives a
 switch back to branch-based publishing.
 
 ### Conventions worth keeping
 
-- **No external request at load time.** The page's CSP is `default-src 'self'`.
+- **No external request and no script.** Each page's policy allows neither.
   That is why each product's mark is a committed copy under
-  `website/landing/assets/products/`, and why there is no web font, no
-  analytics, and no CDN.
+  `website/site/public/assets/products/`, why the typeface is served from the
+  site, and why there is no analytics and no CDN.
 - **No hand-typed version, and no hand-typed status.** A figure that describes
   a product is rendered from that product's repository, never typed into the
   page and left to rot. The page shows a release and a date and lets the reader
@@ -136,7 +136,7 @@ switch back to branch-based publishing.
   the tracker issue it answers, one `Closes` keyword per issue.
 - Prose follows [`.claude/rules/writing-style.md`](.claude/rules/writing-style.md).
   No version or status is typed by hand: a fact a product moves is rendered by
-  `scripts/site/render-releases.sh`.
+  `ferrohealth-site figures`.
 - No AI or assistant attribution anywhere in the commits or the pull request.
 
 ## Licensing of contributions

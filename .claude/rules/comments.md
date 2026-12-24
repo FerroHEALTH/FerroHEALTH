@@ -17,7 +17,7 @@ copied asset came from. Everything else has a durable home:
 |---|---|
 | What changed and why it is correct | the PR, never the file |
 | A decision about the site or the brand | `CLAUDE.md`, `assets/brand/README.md` |
-| The provenance of a copied asset | `website/landing/assets/products/README.md` |
+| The provenance of a copied asset | `website/site/public/assets/products/README.md` |
 | Pending work | a tracker issue, referenced as `TODO(#N)` |
 
 No change-narration. "Previously", "now correctly", "the old grid is retired" is

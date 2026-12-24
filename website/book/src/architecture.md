@@ -1,6 +1,6 @@
 # How the products fit together
 
-Revised 2026-12-15.
+Revised 2026-12-24.
 
 The FerroHEALTH family is seven products, each its own server, image and
 repository, and each reaches the others only over a published protocol. No
@@ -34,9 +34,8 @@ A product does one job and leaves the others' jobs to them:
   library, and the protocol clients and models live with the product that
   owns the protocol. When one lacks something, it is added in the repository
   that owns it and released, and no product keeps a local copy.
-- **Every console is server-rendered.** Each page is one document the
-  console's server draws from FerroUI's components, and FerroUI's script
-  modules add behaviour on top; no console carries WebAssembly.
+- **Every console is drawn from FerroUI.** Each page is drawn by the console's
+  server from FerroUI's React components, so it shows before its scripts load.
 
 FerroFORMS, an openEHR form builder and renderer at
 <https://ferroforms.eu/>, is paused. It is still drawn and listed, as a client
@@ -82,6 +81,17 @@ specification it speaks.
 | Applications | FerroTASK | its REST API on the openEHR ITS-REST binding | deploying work plans and decision modules, running them, and the worklist of tasks |
 | FerroTASK | FerroEHR | the openEHR REST API and AQL | reading what a work plan or a decision module needs, and committing each result as a contribution |
 | FerroTASK | FerroTERM | the FHIR terminology API, `$validate-code` and `$subsumes` | the terminology functions inside a decision module |
+| FerroFED | FerroTERM | the FHIR terminology API | the codes in the European documents it writes |
+| FerroPIX | FerroTERM | the FHIR terminology API | the table values of an HL7 Version 2 message |
+| FerroFED | FerroBRIDGE | its FHIR face | documents a member serves as FHIR |
+| Other organisations | FerroFED | its FHIR face | the documents a national contact point or another community asks for |
+| FerroEHR | FerroPIX | IHE PIXm | the subject of an EHR, as the pseudonym FerroPIX mints |
+| FerroBRIDGE | FerroPIX | IHE PIXm, and the ITI-104 feed | which patient a message or a resource is about, and the patients it brings in |
+| FerroSMART | FerroPIX | IHE PIXm or PDQm | the patient who signs in with an identity wallet |
+| HL7 Version 2 systems | FerroPIX | its MLLP listener | the identity feed and the identity queries |
+| FerroPIX | FerroEHR, FerroBRIDGE and FerroFED | IHE PMIR | each change of an identity they subscribed to |
+| FerroSMART | FerroEHR | the openEHR REST API | the EHR of the patient an app is launched for |
+| FerroSMART | a FHIR server | HL7 FHIR | the list a person chooses the patient from |
 
 Three products need more than a row:
 
@@ -89,8 +99,8 @@ Three products need more than a row:
   profiles are its job alone. It answers IHE PIXm, PDQm and PMIR, and the
   HL7 Version 2 identity feed and queries (ITI-8, ITI-9, ITI-21) over MLLP.
   FerroFED asks it where a patient's records are (PIXm) before it dispatches a query, and
-  keeps no identity service of its own. FerroEHR is to look the subject of an
-  EHR up there as a client (PIXm and PDQm), so the subject an EHR_STATUS
+  keeps no identity service of its own. FerroEHR looks the subject of an
+  EHR up there as a client (PIXm), so the subject an EHR_STATUS
   carries can be the pseudonym FerroPIX mints. FerroPIX publishes the crates
   of the identity specifications, `ihe-iti` and `nl-generic-functions`, the
   Dutch Generic Functions, for every product to use.
@@ -122,17 +132,17 @@ FHIR terminology server, FerroEHR for any openEHR CDR, and so on.
 ## The shared libraries
 
 What every product would otherwise write for itself lives in three shared
-libraries. Each is a set of Rust crates on crates.io, released from its own
-repository under the Business Source License 1.1, and compiled into the
-products that use it. A shared library carries cross-cutting work and never a
+libraries. FerroAUDIT and FerroSYS are Rust crates on crates.io, and FerroUI is
+an npm package. Each is released from its own repository under the Business
+Source License 1.1 and built into the products that use it. A shared library carries cross-cutting work and never a
 product's domain. None of them is a product: none runs as a process, and
 nothing calls one over the network, so the diagram draws them as a band
 outside the instance with no edges.
 
-| Library | Crates | What it does | Who uses it |
+| Library | Packages | What it does | Who uses it |
 |---|---|---|---|
 | [FerroAUDIT](https://github.com/FerroHEALTH/FerroAUDIT) | `ihe-atna`, `ehds-logging` | The whole audit trail: the IHE ATNA Record Audit Event (ITI-20) and the Basic Audit Log Patterns (BALP), with sending, the store-and-forward spool ITI-20 asks of a sender, forwarding and retrieving; and the record of each access to electronic health data that Regulation (EU) 2025/327 asks of an EHR system | FerroEHR, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK |
-| [FerroUI](https://github.com/FerroHEALTH/FerroUI) | `ferrohealth-ui` | The one source for the user interface of every operator console: the components, the stylesheet with a theme per product, and the design. Every console built on it is server-rendered, and every action keeps a plain link or form behind it, as [its console guide](https://github.com/FerroHEALTH/FerroUI/blob/main/docs/consoles.md) describes | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK |
+| [FerroUI](https://github.com/FerroHEALTH/FerroUI) | `@ferrohealth/ui`, `@ferrohealth/site` | The one source for the user interface of every operator console: the components, the stylesheet with a theme per product, and the design, as [its rendering model](https://github.com/FerroHEALTH/FerroUI/blob/main/docs/rendering-model.md) describes. It also holds what the family's public sites are built with | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK |
 | [FerroSYS](https://github.com/FerroHEALTH/FerroSYS) | `ferrohealth-*` crates, listed in its README | The system plumbing every product shares: secrets and redaction, configuration, logging and OpenTelemetry, health, the HTTP stack and its drain, the usage report, the performance gate and post-quantum OpenPGP signatures. It is a set of crates like FerroAUDIT, never a control plane or a central service. Every crate is published on crates.io on its own release line, and [the FerroSYS releases](https://github.com/FerroHEALTH/FerroSYS/releases) name the current version of each. | FerroEHR, FerroTERM, FerroBRIDGE, FerroFED, FerroPIX, FerroSMART and FerroTASK |
 
 The protocol clients and models stay with the product that owns the
@@ -145,8 +155,8 @@ protocol, and every other product uses them from there:
 | the `openehr-*` crates | FerroEHR | the openEHR models and the ITS-REST client |
 | `ferrohealth-smart`, `ferrohealth-authz`, `ferrohealth-session` | FerroSMART | the SMART App Launch and OAuth 2.0 resource server every product checks its callers with, the policy decision, and the operator consoles' sign-in |
 
-The release of each library is on its card on the
-[family site](https://ferrohealth.eu/#libraries), read from its repository.
+The release of FerroAUDIT and of FerroUI is on the
+[family site](https://ferrohealth.eu/libraries/), read from its repository.
 
 ## Running them side by side
 

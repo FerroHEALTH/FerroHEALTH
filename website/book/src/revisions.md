@@ -14,6 +14,13 @@ revision date, and the newest row here for each page carries the same date.
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-24 | [How the products fit together](architecture.md) | The table names every call between the products: who asks FerroPIX, FerroTERM and FerroBRIDGE, and whom FerroPIX tells of a change. FerroEHR looks the subject of an EHR up at FerroPIX over PIXm. FerroUI is an npm package, and its consoles are React pages their server draws. |
+| 2026-12-24 | [FerroHEALTH documentation](index.md) | FerroUI is an npm package, which also holds what the public sites are built with. |
+| 2026-12-24 | [The EHDS EHR system: readiness](ehds/readiness.md) | The links to pages FerroEHR's released book does not hold go to the book of its next release, and the page says so. |
+| 2026-12-24 | [The EHDS EHR system: instructions for use](ehds/instructions-for-use.md) | The links to pages FerroEHR's released book does not hold go to the book of its next release, and the page says so. |
+| 2026-12-24 | [The EHDS EHR system: shared responsibility](ehds/shared-responsibility.md) | The links to pages FerroEHR's released book does not hold go to the book of its next release, and the page says so. |
+| 2026-12-24 | [Annex III 1: a detailed description of the EHR system](ehds/annex-iii-1-description.md) | The links to pages FerroEHR's released book does not hold go to the book of its next release, and the page says so. |
+| 2026-12-24 | [The EHDS EHR system: technical documentation](ehds/technical-documentation.md) | The link to FerroEHR's support page goes to the book of its next release. |
 | 2026-12-15 | [How the products fit together](architecture.md) | FerroTASK is released and drawn solid, so the family is seven products: it runs work plans to FerroHEALTH's Task Planning draft and decision modules to its CDS draft, answers an EPD over CDS Hooks, calls FerroEHR over ITS-REST and AQL and FerroTERM for its terminology functions, and has an operator console whose operations area is built and whose definitions area is planned; FerroAUDIT, FerroUI and FerroSYS name it among their users. |
 | 2026-12-15 | [FerroHEALTH documentation](index.md) | FerroTASK is released and joins the products, which are seven. |
 | 2026-12-15 | [Licensing and trademarks](licensing.md) | FerroTASK's hosted-service exclusion is listed with the other products'. |

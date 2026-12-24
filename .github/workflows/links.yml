@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: Cadasto B.V.
+# SPDX-License-Identifier: Apache-2.0
+
+# Links: every link from the site and its book to a FerroHEALTH site or
+# repository is opened once a week, its anchor included, and one issue names
+# the dead ones. The check of a pull request (pages.yml) runs offline, so it
+# never sees a page another product has moved: eight pages of evidence behind
+# the EHDS readiness record answered 404 unnoticed (#224). A link to anybody
+# else's site is left out, because their outage says nothing about this one.
+# No specification governs it: our own design.
+name: Links
+
+on:
+  schedule:
+    # Tuesdays at 05:43 UTC, off the hour and off the other schedules.
+    - cron: "43 5 * * 2"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/links.yml"
+
+concurrency:
+  group: links-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  links:
+    name: links to the family
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Filing the report; a pull-request run files nothing.
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the pinned documentation toolchain
+        id: pins
+        run: echo "tools=$(scripts/site/toolchain.sh)" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@0758d235715de2f3551eacc980d9ae8fce9342c3 # v2.87.3
+        with:
+          tool: ${{ steps.pins.outputs.tools }}
+      # The site's package, @ferrohealth/site: one file of a FerroUI release, held
+      # by the checksum in website/package-lock.json.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.0
+          package-manager-cache: false
+      - name: Install the site's package
+        run: npm ci --prefix website --ignore-scripts --no-audit --no-fund
+      - name: Assemble the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/site/assemble.sh _site
+      - name: Open every link to a FerroHEALTH site or repository
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/checks/family-links.sh _site | tee dead.txt
+      - name: Name the dead links in one issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          grep -q '^DEAD ' dead.txt || exit 0
+          title="Dead links from the site to the family's own pages"
+          {
+            echo "These links of the site or its book answer nothing, or lack their anchor:"
+            echo
+            grep '^DEAD ' dead.txt | sed 's/^DEAD /- /'
+            echo
+            echo "Reported by [this run]($RUN_URL), with \`scripts/checks/family-links.sh\`."
+          } > body.md
+          number="$(gh issue list --state open --limit 500 --json number,title \
+            --jq "[.[] | select(.title == \"$title\")][0].number // empty")"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            bash scripts/gh/fields.sh new bug high low --title "$title" --body-file body.md
+          fi

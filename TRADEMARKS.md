@@ -24,7 +24,7 @@ names or the marks either.
 make your work look like an official FerroHEALTH project is still covered by
 the rules below.
 
-Each product's mark under `website/landing/assets/products/` is a copy of that
+Each product's mark under `website/site/public/assets/products/` is a copy of that
 product's own file and keeps the licence of the product's repository.
 
 ## Copyright

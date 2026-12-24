@@ -27,6 +27,9 @@ target
 # published from the Pages workflow, never from a checkout.
 _site/
 
+# The site's package (website/package-lock.json), installed by npm ci.
+website/node_modules/
+
 # Design-canvas working files. The artboards are scratch for a published
 # canvas and the seeded page is a 2.5 MB build artifact carrying a third-party
 # editor, so neither belongs in a repository whose prose is gate-checked.

@@ -1,6 +1,6 @@
 # Annex III 1: a detailed description of the EHR system
 
-Revised 2026-12-05.
+Revised 2026-12-24.
 
 EHDS Annex III point 1 ([EUR-Lex](https://eur-lex.europa.eu/eli/reg/2025/327/oj)) asks for "a detailed
 description of the EHR system", in ten points. CRA Annex VII point 1
@@ -12,7 +12,8 @@ FerroBRIDGE documents the interoperability component with its own releases,
 and, from the first release that carries [FerroBRIDGE#1377](https://github.com/FerroHEALTH/FerroBRIDGE/issues/1377), the logging component's
 recording of the accesses of its FHIR facade
 ([its access record](https://ferrobridge.eu/docs/operate/access-record.html)).
-FerroEHR's book pages are cited from its latest release; each FerroEHR
+FerroEHR's book pages are cited from its latest release, or, where that does not
+hold them yet, from the book of its next one (`docs/dev/`); each FerroEHR
 release freezes its own copy of the book, and the copy of this page a release
 relies on is the revision that release pins.
 
@@ -99,7 +100,7 @@ compliance with essential cybersecurity requirements"
 - Update requirements: upgrades in place with append-only migrations, the
   image pinned by digest, and the support policy: only the newest release
   is supported, and security fixes ship only in it for at least five years
-  after each release ([`operations.md`](https://ferroehr.eu/docs/latest/upgrades.html#upgrades),
+  after each release ([`operations.md`](https://ferroehr.eu/docs/dev/upgrades.html#upgrades),
   [`SECURITY.md`](https://github.com/FerroHEALTH/FerroEHR/blob/main/SECURITY.md#supported-versions)).
 
 State: available.

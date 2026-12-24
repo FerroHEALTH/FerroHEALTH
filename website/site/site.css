@@ -1,0 +1,101 @@
+/* SPDX-FileCopyrightText: Cadasto B.V. */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Only what this site draws beyond @ferrohealth/site: the week, the list of products, the map. */
+.tile { flex: none; width: 46px; height: 46px; padding: 4px; border-radius: 6px; background: #ffffff; }
+.tile.small { width: 38px; height: 38px; padding: 3px; }
+.whole { white-space: nowrap; }
+.light { font-weight: 400; color: var(--soft); }
+
+/* One week of one patient, four entries of one record. */
+.week { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2px; }
+.week > div { display: flex; flex-direction: column; }
+.week .place { padding-inline: 24px; font-size: 22px; line-height: 1.3; font-weight: 600; }
+.week svg { margin: 10px 24px 8px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.week .entry { flex: 1; padding: 34px 24px 40px; background: #ffffff; color: var(--on); font-size: 17px; line-height: 1.4; }
+.week .main { margin-top: 6px; font-size: 27px; font-weight: 650; line-height: 1.18; text-wrap: balance; }
+.week > :first-child .entry { border-radius: 8px 0 0 8px; }
+.week > :last-child .entry { border-radius: 0 8px 8px 0; }
+.week-says { margin-top: 22px; font-size: clamp(1.3125rem, 1.0625rem + 0.75vw, 1.75rem); font-weight: 600; line-height: 1.35; }
+
+.products { margin-top: -13px; font-size: 21px; line-height: 1.4; }
+.products li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; padding-block: 13px; }
+.products li + li { border-top: 1px solid var(--line); }
+.products a { flex: 0 0 232px; display: flex; align-items: center; gap: 16px; color: inherit; font-weight: 650; text-decoration: none; }
+.products a:hover { text-decoration: underline; }
+.products span { flex: 1 1 280px; color: var(--soft); }
+.stands { margin-top: 26px; }
+.stands li { padding-block: 14px; border-top: 1px solid var(--line); }
+
+/* A product beside its drawing. */
+.product > .about { flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px; }
+.product h2 { font-size: 34px; font-weight: 680; line-height: 1.15; }
+.product .site { display: flex; align-items: center; min-height: 44px; }
+.product .note { margin: 0; }
+
+/* The map: boxes at fixed places over the arrows, in two layouts. */
+.across { flex-direction: column; flex-wrap: nowrap; gap: 36px; }
+.section-top { display: flex; flex-wrap: wrap; gap: 14px 48px; }
+.section-top h2 { flex: 1 1 260px; }
+.section-top .body { flex: 999 1 min(620px, 100%); }
+.map { position: relative; width: 1200px; height: 318px; font-size: 16px; line-height: 1.28; }
+.map > div { position: absolute; display: flex; align-items: center; border-radius: 6px; }
+.map b { font-size: 19px; }
+.out { flex-direction: column; justify-content: center; text-align: center; background: var(--quiet); color: var(--soft); font-size: 14px; }
+.map .out b { font-size: 17px; font-weight: 600; color: var(--ink); }
+.server { gap: 11px; padding: 6px 12px; border: 2px solid var(--own); background: var(--paper); }
+.map .ehr { justify-content: center; border-color: #b7431b; background: #b7431b; color: #ffffff; }
+.ehr .tile { background: none; }
+.map .ehr b { font-size: 22px; }
+.wires { position: absolute; inset: 0; fill: none; stroke: var(--soft); stroke-width: 2; }
+.wires .head { fill: var(--soft); stroke: none; }
+.wires.narrow { display: none; }
+.apps { left: 0; top: 0; width: 550px; height: 66px; }
+.others { left: 580px; top: 0; width: 240px; height: 66px; }
+.formats { left: 860px; top: 0; width: 340px; height: 66px; }
+.task, .fed, .bridge { top: 108px; width: 340px; height: 82px; }
+.fed { left: 430px; }
+.bridge { left: 860px; }
+.map .ehr { left: 0; top: 232px; width: 1200px; height: 86px; }
+@media (max-width: 1239px) { .map { zoom: 0.83; } }
+@media (max-width: 1035px) { .map { zoom: 0.7; } }
+@media (max-width: 880px) { .map { zoom: 0.6; } }
+
+.services { padding: clamp(18px, 2.4vw, 28px); border-radius: 6px; background: var(--quiet); }
+.services h3 { margin: 0 0 18px; font-size: 19px; line-height: 1.4; }
+.services > div { display: flex; flex-wrap: wrap; gap: 14px; }
+.services .box { flex: 1 1 280px; padding: 16px 18px; }
+.services .service { display: flex; align-items: center; gap: 11px; font-weight: 650; }
+.services .question { margin-top: 12px; line-height: 1.35; font-weight: 650; }
+.services .by { margin-top: 6px; font-size: 16px; color: var(--soft); }
+
+@media (max-width: 1000px) { .week .place { display: flex; align-items: flex-end; min-height: 58px; } }
+@media (max-width: 760px) {
+  .week { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .week svg { display: none; }
+  .week .place { display: block; min-height: 0; padding: 16px 18px 2px; background: #ffffff; color: var(--on); font-size: 16px; }
+  .week .entry { padding: 0 18px 18px; }
+  .week > :first-child .entry, .week > :last-child .entry { border-radius: 0; }
+  .week > :first-child .place { border-radius: 8px 8px 0 0; }
+  .week > div:last-child .entry { border-radius: 0 0 8px 8px; }
+  .map { zoom: 1; width: 350px; height: 322px; font-size: 12px; }
+  .wires.broad { display: none; }
+  .wires.narrow { display: block; }
+  .out span { display: none; }
+  .map .out b { font-size: 16px; line-height: 1.2; }
+  .map .others b { font-size: 14px; }
+  .map .server b { font-size: 15px; }
+  .map .ehr b { font-size: 19px; }
+  .server { flex-direction: column; justify-content: center; gap: 4px; padding: 6px 4px; text-align: center; }
+  .map .ehr { flex-direction: row; font-size: 16px; }
+  .server .tile { width: 26px; height: 26px; padding: 2px; }
+  .apps { width: 144px; height: 58px; }
+  .others { left: 152px; width: 98px; height: 58px; }
+  .formats { left: 258px; width: 92px; height: 58px; }
+  .formats b { display: none; }
+  .formats span { display: block; padding-inline: 2px; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .task, .fed, .bridge { top: 96px; width: 108px; height: 98px; }
+  .fed { left: 121px; }
+  .bridge { left: 242px; }
+  .map .ehr { top: 236px; width: 350px; height: 86px; }
+}
+@media (max-width: 389px) { .map { zoom: 0.8; } }

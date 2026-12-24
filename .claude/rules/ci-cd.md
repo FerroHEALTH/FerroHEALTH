@@ -48,11 +48,12 @@ Security Cheat Sheet, SLSA v1.0, and OpenSSF Scorecard.
 lints the book with `mdbook-lint`, assembles the site with the book, runs
 `scripts/checks/internal-links.sh`, `scripts/checks/csp.sh` and
 `lychee --offline --include-fragments` over the result, and deploys from
-`main`. External links are not fetched in CI: a remote outage says nothing
-about the change.
+`main`. External links are not fetched for a pull request: a remote outage
+says nothing about the change. `links.yml` opens the links to the family's own
+sites and repositories once a week and names the dead ones in one issue.
 
-`refresh.yml` runs every six hours. It renders the committed fallbacks in
-`index.html` in place with `scripts/site/render-releases.sh`, moves the image
+`refresh.yml` runs every six hours. It reads the committed figures in
+`website/site/figures.json` again with `ferrohealth-site figures`, moves the image
 pins of the family lane and the demo with `scripts/e2e/pin-images.sh`, has
 every product image check the configuration the lane and the demo give it
 (`scripts/e2e/config-check.sh`, through `e2e/family/run.sh --config-only` and
@@ -94,7 +95,7 @@ pull request that changes the lane runs it as a dry run that files nothing.
 ## The published site
 
 - The custom domain is configured in the repository's Pages settings.
-  `website/landing/CNAME` travels with the artifact so the domain survives a
+  `website/site/public/CNAME` travels with the artifact so the domain survives a
   switch back to branch-based publishing.
 - The six-hourly schedule exists because the page carries each product's
   latest release and last push. A release cut in any product or shared

@@ -8,7 +8,7 @@
 # For an edited shell script: run shellcheck when it is available (never
 # installs it, skips silently when absent).
 #
-# For the page, the diagram or a page of the family book: run the
+# For a page of the site, the diagram or a page of the family book: run the
 # typed-version check (scripts/checks/no-typed-version.sh).
 #
 # For any edited text file: run the mechanical half of the writing-style rule
@@ -53,7 +53,7 @@ case "$file_path" in
 esac
 
 case "$file_path" in
-*/website/landing/*.html | */assets/diagrams/*.svg | */website/book/src/*.md)
+*/website/site/*.js | */assets/diagrams/*.svg | */website/book/src/*.md)
   guard="$repo_root/scripts/checks/no-typed-version.sh"
   if [[ -x "$guard" ]]; then
     findings="$("$guard" "${file_path#"$repo_root"/}" 2>&1)" || {

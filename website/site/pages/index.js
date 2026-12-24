@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Cadasto B.V.
 // SPDX-License-Identifier: Apache-2.0
 
-import { doors, opening, say, section, text } from '@ferrohealth/site';
+import { doors, opening, say, section, stands, text } from '@ferrohealth/site';
 
 import { GH, mark, products } from '../products.js';
 
@@ -84,7 +84,7 @@ const list = `<ul class="products">${products
   .join('\n')}</ul>`;
 
 // The addresses other sites link to are ids here, each at the words that now lead to its subject.
-const stands = [
+const more = [
   ['ehds', '/ehds/', 'European Health Data Space', 'what is built, what is missing and when the law applies.'],
   [
     'licensing',
@@ -161,9 +161,7 @@ ${services}
         say(
           'You can download and run every product today. Nothing is certified, no product has a CE marking, and the test results we publish are our own.',
         ) +
-        `<ul class="stands">${stands
-          .map(([id, href, name, what]) => `<li id="${id}"><a href="${href}">${name}</a>: ${what}</li>`)
-          .join('\n')}</ul>`,
+        stands(more.map(([id, href, name, what]) => `${at(id, `<a href="${href}">${name}</a>`)}: ${what}`)),
     }),
     section({
       title: 'Documentation',

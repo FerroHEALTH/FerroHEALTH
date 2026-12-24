@@ -49,7 +49,7 @@ export default async ({ record }) => ({
         ) +
         list(quantum(await record('figures.json'))) +
         note(
-          'Uses that are safe, of those a standard covers. FerroAUDIT counts all its uses. Each product’s list names every use with its method.',
+          'The uses each counts as safe, of those a standard covers. FerroAUDIT counts all its uses. The list behind each figure names the uses with their method and says how they are counted.',
         ) +
         heading('What is used') +
         facts([

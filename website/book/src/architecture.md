@@ -72,7 +72,7 @@ specification it speaks.
 | FerroBRIDGE | FerroEHR | the openEHR REST API | reading the record it carries out, and committing what it maps in |
 | FerroBRIDGE | FerroTERM | the FHIR terminology API, `$lookup` and `$translate` | resolving a display and translating a code |
 | HL7 FHIR clients | FerroBRIDGE | its FHIR face, both ways | reading openEHR out as FHIR, and writing FHIR back in |
-| HL7 Version 2 senders | FerroBRIDGE | its MLLP listener | clinical HL7 Version 2 messages, mapped through HL7's Version 2 to FHIR guide and committed to the CDR |
+| HL7 Version 2 senders | FerroBRIDGE | its MLLP listener | clinical HL7 Version 2 messages, turned into FHIR through HL7's Version 2 to FHIR guide, and committed to the CDR through a mapping the deployment loads |
 | FerroBRIDGE | an OMOP Common Data Model database | SQL | a batch load of typed rows, for research |
 | Applications | FerroFED | its ITS-REST and FHIR faces | one query answered from every node of a federation |
 | FerroFED | FerroPIX | IHE PIXm | who the patient is and where the records are, before it dispatches a query |
@@ -83,7 +83,6 @@ specification it speaks.
 | FerroTASK | FerroTERM | the FHIR terminology API, `$validate-code` and `$subsumes` | the terminology functions inside a decision module |
 | FerroFED | FerroTERM | the FHIR terminology API | the codes in the European documents it writes |
 | FerroPIX | FerroTERM | the FHIR terminology API | the table values of an HL7 Version 2 message |
-| FerroFED | FerroBRIDGE | its FHIR face | documents a member serves as FHIR |
 | Other organisations | FerroFED | its FHIR face | the documents a national contact point or another community asks for |
 | FerroEHR | FerroPIX | IHE PIXm | the subject of an EHR, as the pseudonym FerroPIX mints |
 | FerroBRIDGE | FerroPIX | IHE PIXm, and the ITI-104 feed | which patient a message or a resource is about, and the patients it brings in |

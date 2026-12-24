@@ -14,6 +14,7 @@ revision date, and the newest row here for each page carries the same date.
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-24 | [How the products fit together](architecture.md) | FerroFED does not read documents from FerroBRIDGE, so the table has no such row. A clinical HL7 Version 2 message reaches the record through a mapping the deployment loads. |
 | 2026-12-24 | [How the products fit together](architecture.md) | The table names every call between the products: who asks FerroPIX, FerroTERM and FerroBRIDGE, and whom FerroPIX tells of a change. FerroEHR looks the subject of an EHR up at FerroPIX over PIXm. FerroUI is an npm package, and its consoles are React pages their server draws. |
 | 2026-12-24 | [FerroHEALTH documentation](index.md) | FerroUI is an npm package, which also holds what the public sites are built with. |
 | 2026-12-24 | [The EHDS EHR system: readiness](ehds/readiness.md) | The links to pages FerroEHR's released book does not hold go to the book of its next release, and the page says so. |

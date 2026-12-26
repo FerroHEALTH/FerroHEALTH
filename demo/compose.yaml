@@ -150,7 +150,7 @@ x-console: &console
 
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     restart: unless-stopped
     command: ["start-dev", "--import-realm"]
     cap_drop: [ALL]
@@ -200,7 +200,7 @@ services:
   # user, so the builder may write and the server reads the result.
   ferroterm-build:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferroterm:0.6.0@sha256:fb1023473d8c5241c1738dbbd97fc12ea7517ae96965f886875c57418ba6d03b
+    image: ghcr.io/ferrohealth/ferroterm:0.8.6@sha256:4bf813e57e35b3a5ccca2db2a1be1f8252e754750ec3528203b240b77d9aeed5
     profiles: [build]
     entrypoint: ["/usr/local/bin/ferroterm-build"]
     environment:
@@ -217,7 +217,7 @@ services:
 
   ferroterm:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferroterm:0.6.0@sha256:fb1023473d8c5241c1738dbbd97fc12ea7517ae96965f886875c57418ba6d03b
+    image: ghcr.io/ferrohealth/ferroterm:0.8.6@sha256:4bf813e57e35b3a5ccca2db2a1be1f8252e754750ec3528203b240b77d9aeed5
     restart: unless-stopped
     depends_on:
       keycloak:
@@ -251,7 +251,7 @@ services:
 
   ferroterm-console:
     <<: *console
-    image: ghcr.io/ferrohealth/ferroterm-console:0.6.0@sha256:7e79f7c9254b696aae63d1cc291c057b85cb62c3a36abe853ca53f8ba050637b
+    image: ghcr.io/ferrohealth/ferroterm-console:0.8.6@sha256:0510037dab76593e7a343033449d5f6ebae91163e8d92ec1c9a5d42c6f66846c
     depends_on:
       ferroterm:
         condition: service_healthy
@@ -273,7 +273,7 @@ services:
   # CA's certificate in db-ca and deletes the CA's key (db-tls.sh). It runs
   # the pinned PostgreSQL image for its `openssl`, with no network.
   db-tls:
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     entrypoint: ["sh", "/db-tls.sh"]
     command: [ferroehr-postgres, ferropix-postgres, ferrobridge-postgres]
     network_mode: none
@@ -536,7 +536,7 @@ services:
       FERROEHR_VIEWER__AUTH__PUBLIC_BASE_URL: http://localhost:3008
 
   ferropix-postgres:
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     restart: unless-stopped
     environment:
       POSTGRES_DB: ferropix
@@ -570,7 +570,7 @@ services:
 
   ferropix:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferropix:0.0.62@sha256:32fdd4329693a462f28c1c8ab6c77de5507af5b5c9b5708c54a0870dfc1b6716
+    image: ghcr.io/ferrohealth/ferropix:0.0.74@sha256:7d66b5ae50e65f309ec7c676de4d786e844e414e388cd70e545d39daebe7a015
     restart: unless-stopped
     depends_on:
       ferropix-postgres:
@@ -610,7 +610,7 @@ services:
 
   ferropix-console:
     <<: *console
-    image: ghcr.io/ferrohealth/ferropix-console:0.0.62@sha256:54d7bc089580089ccf40b460268b29c7e1f2f939b916638cb5ac23ed5875c80f
+    image: ghcr.io/ferrohealth/ferropix-console:0.0.74@sha256:a94c3c9ba5bfbac248d1210443b6317624bbac6089cdb72cd3de5e76f1486976
     depends_on:
       ferropix:
         condition: service_healthy
@@ -628,7 +628,7 @@ services:
 
   ferrofed:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrofed:0.0.25@sha256:1f671224f63e29992fa22f419f888a1c8044c7e7a4e6b1b949e93a9e8975b6a5
+    image: ghcr.io/ferrohealth/ferrofed:0.0.32@sha256:43fec4ab9b2eb9bd9954ab3aceeecc0ea0c4a686dd8294fae6bc0d5c1897b819
     restart: unless-stopped
     depends_on:
       ferroehr-a:
@@ -671,7 +671,7 @@ services:
 
   ferrofed-console:
     <<: *console
-    image: ghcr.io/ferrohealth/ferrofed-console:0.0.25@sha256:32166c746d0f78b3f1fd3cde96aa8a2aa34d3471185a552227d2ceb5f600c911
+    image: ghcr.io/ferrohealth/ferrofed-console:0.0.32@sha256:d542be6f1ac95d85ee7a79f9149dc3374ff9f8251a262589b1e1f00de6a6bdbb
     depends_on:
       ferrofed:
         condition: service_healthy
@@ -691,7 +691,7 @@ services:
   # facade compiles its mappings at boot against the templates the CDR serves.
   ferrobridge:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrobridge:0.0.35@sha256:7521bca1b2d28f8de7c76356f5eefb42ad4e9b7822ae7b5c00308d0a7843ed46
+    image: ghcr.io/ferrohealth/ferrobridge:0.0.43@sha256:7ff00e2def99fba5289e894334b313ed6e28a3cdbcf9b23ecdabb0f323ed0e99
     restart: unless-stopped
     depends_on:
       ferroehr-a:
@@ -737,7 +737,7 @@ services:
   # FerroBRIDGE's state store, which holds the facade's identity map: the
   # PostgreSQL release the bridge requires, owned by the role it connects as.
   ferrobridge-postgres:
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
     restart: unless-stopped
     environment:
       POSTGRES_USER: ferrobridge

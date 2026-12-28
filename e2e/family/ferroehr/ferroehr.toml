@@ -3,11 +3,11 @@
 #
 # The configuration both FerroEHR nodes of the family lane share, mounted
 # read-only at /etc/ferroehr/ferroehr.toml, which FERROEHR_CONFIG names. It
-# is FerroEHR's quickstart posture: one Basic user, `ferroehr`, with every
-# SMART on openEHR resource scope and no role gate. Its password is generated
+# is FerroEHR's quickstart posture: one Basic user, `ferroehr`, whom run.sh
+# provisions over SCIM and grants the scopes it holds. Its password is generated
 # by run.sh on every run, and the node reads the password's Argon2id hash
-# from a file secret. compose.yaml sets each node's database URL file and
-# system_id in the environment.
+# from a file secret. compose.yaml sets each node's database URL file,
+# public address and system_id in the environment.
 
 [deployment]
 profile = "sandbox"
@@ -21,44 +21,29 @@ enabled = true
 # The identifier issuer the Basic user's party key sits under, as FerroEHR's
 # quickstart declares it: the issuer signs nothing, and its key set ships in
 # every FerroEHR image as the public half of a discarded key pair.
-[[auth.issuer]]
+[auth.issuer.basic_users]
 issuer = "https://basic-users.ferroehr.invalid"
-kind = "persons"
 audience = ["ferroehr-basic-users"]
 jwks_file = "/opt/sandbox-posture/basic-users-jwks.json"
 
-[[auth.party]]
-issuer = "https://basic-users.ferroehr.invalid"
+[auth.issuer.basic_users.party]
 identifier_issuer = "urn:ferroehr:basic-user"
 identifier_type = "login"
 
-# The lane's issuer, a `machines` issuer to the node: it signs the token of
-# the SCIM client that provisions the Basic user's PERSON (run.sh). The node
-# is outside the issuer's network namespace, so run.sh hands it the issuer's
-# key set as a file.
-[[auth.issuer]]
+# The lane's issuer signs the token of the SCIM client that provisions the
+# Basic user's PERSON (run.sh). The node is outside the issuer's network
+# namespace, so run.sh hands it the issuer's key set as a file.
+[auth.issuer.family]
 issuer = "http://localhost:8180/family"
-kind = "machines"
 audience = ["ferroehr-scim"]
 jwks_file = "/etc/ferroehr/issuer/jwks.json"
 
-# SCIM provisioning (RFC 7644) for the lane's one SCIM client, which binds a
-# User under the Basic users' identifier issuer. compose.yaml sets each
-# node's public base URL.
-[[auth.scim.client]]
-issuer = "http://localhost:8180/family"
-client_id = "family-e2e-scim"
-scope = "ferroehr/scim"
-binding_issuer = "urn:ferroehr:basic-user"
+# SCIM provisioning (RFC 7644) for the client run.sh grants it to.
+[auth.scim]
 
 [[auth.basic.users]]
 user = "ferroehr"
 password_hash_file = "/run/secrets/cdr_password_hash"
-scopes = ["user/composition-*.cruds", "user/template-*.cruds", "user/aql-*.cruds", "__ferroehr.platform"]
-roles = ["ADMIN", "USER"]
-
-[authz.rbac]
-enabled = false
 
 # The healthcare provider the node acts for, and the party key the Basic user
 # signs as, as FerroEHR's quickstart binds them. Example identifiers only.
@@ -70,23 +55,13 @@ user = "ferroehr"
 key_issuer = "urn:ferroehr:basic-user"
 key = "ferroehr"
 
-# The person template a login's party key is written from, FerroEHR's
-# quickstart template, with the SCIM selectors it is provisioned through.
-[[authz.party_binding.person.template]]
-template_id = "openEHR-DEMOGRAPHIC-PERSON.healthcare_professional.v1.0.0"
-default = true
-key = { path = "/details[id2]/items[id3]", type = "login" }
-user_name = { path = "/details[id2]/items[id3]", type = "scim_user_name" }
-external_id = { path = "/details[id2]/items[id3]", type = "scim_external_id" }
+# The operations a grant may carry here; run.sh writes the grants.
+[authz.grants]
+allowed = ["hold_scopes", "scim_provision"]
 
-[[authz.party_binding.person.attribute]]
-scim = "name.formatted"
-name = true
-path = { "openEHR-DEMOGRAPHIC-PERSON.healthcare_professional.v1.0.0" = "/identities[id4]/details[id5]/items[id6]" }
-
-# The professional ROLE every bound PERSON performs.
-[authz.party_binding.professional_role]
-template_id = "openEHR-DEMOGRAPHIC-ROLE.healthcare_professional.v1.0.0"
+[authz.rbac]
+enabled = false
+first_admin = "ferroehr"
 
 # Each node keeps its own map of patients to EHRs: the lane feeds FerroPIX
 # through its Patient Identity Sources, and the nodes ask no PIXm manager.

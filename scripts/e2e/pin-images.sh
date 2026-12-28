@@ -12,7 +12,9 @@
 # GHCR's registry API anonymously for the digest of that tag, and rewrites the
 # reference in e2e/family/compose.yaml and demo/compose.yaml in place. An
 # image whose release tag has no published image yet keeps its pin and is
-# reported, so a release still building moves on the next run. --check
+# reported, so a release still building moves on the next run. A pin of a
+# newer version than the latest release, a release candidate, stays until the
+# release of its version is out. --check
 # rewrites nothing, prints one STALE line per pin behind (the pin, its file,
 # the release, and the release notes to read for the configuration the pin
 # moves with) and exits 1 when a pin is behind. The Refresh workflow runs it
@@ -96,6 +98,14 @@ digest() {
   registry_digest ghcr.io "ferrohealth/$name" "$tag"
 }
 
+# ahead PINNED LATEST: whether the version pinned, without its candidate's
+# suffix, is above the latest release, so 6.0.0-rc18 is ahead of 5.7.0 and
+# behind 6.0.0.
+ahead() {
+  local pinned="${1%%-*}" latest="${2%%-*}"
+  [[ "$pinned" != "$latest" && "$(printf '%s\n' "$pinned" "$latest" | sort -V | tail -n 1)" == "$pinned" ]]
+}
+
 behind=0
 for entry in "${IMAGES[@]}"; do
   read -r name repo <<<"$entry"
@@ -114,10 +124,14 @@ for entry in "${IMAGES[@]}"; do
     [[ -f "$file" ]] || continue
     grep -qE "ghcr\.io/ferrohealth/$name:[^@[:space:]]+@sha256:" "$file" || continue
     grep -qF "$want" "$file" && continue
+    old="$(grep -oE "ghcr\.io/ferrohealth/$name:[^@[:space:]]+@sha256:[0-9a-f]{64}" "$file" | grep -vF "$want" | head -n 1)"
+    old="${old#ghcr.io/ferrohealth/"$name":}"
+    if ahead "${old%@*}" "$version"; then
+      echo "pin-images: $file pins ghcr.io/ferrohealth/$name ${old%@*}, ahead of the latest release $version; the pin stays"
+      continue
+    fi
     behind=1
     if [[ "$check" -eq 1 ]]; then
-      old="$(grep -oE "ghcr\.io/ferrohealth/$name:[^@[:space:]]+@sha256:[0-9a-f]{64}" "$file" | grep -vF "$want" | head -n 1)"
-      old="${old#ghcr.io/ferrohealth/"$name":}"
       printf 'STALE      ghcr.io/ferrohealth/%s: pinned %s in %s, latest release %s %s (https://github.com/FerroHEALTH/%s/releases/tag/%s) at %s@%s; check the Upgrade notes, Changed and Removed sections of every %s release after %s for configuration the pin moves with (https://github.com/FerroHEALTH/%s/releases)\n' \
         "$name" "${old%@*}" "$file" "$repo" "$tag" "$repo" "$tag" "$version" "$sha" "$repo" "${old%@*}" "$repo"
       continue

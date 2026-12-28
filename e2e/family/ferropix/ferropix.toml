@@ -61,7 +61,7 @@ source_client_id = "family-e2e-source-registry"
 [[pseudonym_domain]]
 namespace = "urn:oid:2.999.30"
 name = "Family lane FerroBRIDGE pseudonyms"
-consumer_client_id = "family-e2e-ferrobridge"
+consumer_client_ids = ["family-e2e-ferrobridge"]
 
 [usage_report]
 enabled = false

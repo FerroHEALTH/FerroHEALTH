@@ -65,15 +65,6 @@ readonly FIXTURES=(
   "opt/minimal_evaluation.opt d04d6b4a2e75726edd096a2ed545486b4d818f71ff4630ce4695c8165dd927e0"
   "composition/minimal_evaluation.json e644c18f2ef65f2f3f811015bf80112492a7cbac83c3650f34e7e2c55db85ad1"
 )
-# FerroEHR's professional PERSON and ROLE templates, which its party binding
-# names, from the FerroEHR release the nodes run (v5.7.0), each checked
-# against its SHA-256 before it is used.
-readonly DEFINITION_BASE=https://raw.githubusercontent.com/FerroHEALTH/FerroEHR/7d85f0a1d2b86ca5bf2d43025090e6a102d99f74/deploy/definitions/professional
-readonly DEFINITIONS=(
-  "openEHR-DEMOGRAPHIC-PERSON.healthcare_professional.v1.0.0.adls 22e0004006afb36e903841afecaa2541c7624f3f1d6e03dfeb5c9354ee370c7f"
-  "openEHR-DEMOGRAPHIC-ROLE.healthcare_professional.v1.0.0.adls a9cb003e2238dd4ba8d69b5184fc917102b538b198344d9507f303215b9a3fec"
-)
-
 keep=0
 config_only=0
 for arg in "$@"; do
@@ -148,11 +139,13 @@ holds() {
   jq -e "$filter" "$WORK/answer" >/dev/null 2>&1 || fail "$product" "$name" "$what"
 }
 
-# wait_for PRODUCT CALL URL SECONDS: polls until the URL answers 200.
+# wait_for PRODUCT CALL URL SECONDS [CURL_ARGS...]: polls until the URL
+# answers 200.
 wait_for() {
   local product="$1" name="$2" url="$3" seconds="$4" status=000 i
+  shift 4
   for ((i = 0; i < seconds; i += 2)); do
-    status="$(call GET "$url")"
+    status="$(call GET "$url" "$@")"
     [[ "$status" == 200 ]] && return 0
     sleep 2
   done
@@ -195,7 +188,7 @@ openssl kdf -keylen 32 -kdfopt pass:probe -kdfopt salt:probeprobe -kdfopt iter:1
   -kdfopt memcost:8 -kdfopt lanes:1 -binary ARGON2ID >/dev/null 2>&1 ||
   fail lane preflight "openssl derives no Argon2id hash; OpenSSL 3.2 or later is required"
 
-mkdir -p "$WORK/secrets" "$WORK/fixtures/opt" "$WORK/fixtures/composition" "$WORK/definitions"
+mkdir -p "$WORK/secrets" "$WORK/fixtures/opt" "$WORK/fixtures/composition"
 : >"$WORK/answer"
 
 step lane "fetching the synthetic fixtures from the FerroBRIDGE testkit"
@@ -206,16 +199,6 @@ for entry in "${FIXTURES[@]}"; do
     fail lane "GET fixture $path" "could not be fetched"
   [[ "$(sha256 "$WORK/fixtures/$path")" == "$want" ]] ||
     fail lane "GET fixture $path" "its SHA-256 is not the pinned one"
-done
-
-step lane "fetching FerroEHR's professional templates"
-for entry in "${DEFINITIONS[@]}"; do
-  name="${entry%% *}"
-  want="${entry##* }"
-  curl --proto '=https' --proto-redir '=https' -fsSL "$DEFINITION_BASE/$name" -o "$WORK/definitions/$name" ||
-    fail lane "GET definition $name" "could not be fetched"
-  [[ "$(sha256 "$WORK/definitions/$name")" == "$want" ]] ||
-    fail lane "GET definition $name" "its SHA-256 is not the pinned one"
 done
 
 step lane "writing the development secrets under .work/"
@@ -253,13 +236,14 @@ printf '%s' "$pix_password" >"$WORK/secrets/ferropix-db-password"
 # named in its sslrootcert.
 printf 'postgresql://ferropix:%s@ferropix-postgres:5432/ferropix?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
   "$pix_password" >"$WORK/secrets/ferropix-db-url"
-# FerroBRIDGE's state store and its development sealing and lookup keys.
+# FerroBRIDGE's state store and its development keys.
 bridge_password="$(openssl rand -hex 16)"
 printf '%s' "$bridge_password" >"$WORK/secrets/ferrobridge-state-password"
 printf 'postgres://ferrobridge:%s@ferrobridge-postgres:5432/ferrobridge?sslmode=verify-full&sslrootcert=/etc/db-ca/ca.crt' \
   "$bridge_password" >"$WORK/secrets/ferrobridge-state-url"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-lookup-key"
 openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-seal-key"
+openssl rand -base64 32 | tr -d '\n' >"$WORK/secrets/ferrobridge-numbers-key"
 printf '%s' "$client_secret" >"$WORK/secrets/ferrobridge-pix-client-secret"
 chmod 644 "$WORK"/secrets/*
 
@@ -321,16 +305,39 @@ holds FerroTERM "GET ConceptMap/\$translate" \
   '[.parameter[] | select(.name == "match") | .part[] | select(.name == "concept") | .valueCoding.code] | index("T-ALPHA") != null' \
   "alpha does not translate to T-ALPHA through the mounted concept map"
 
-# FerroEHR binds every Basic login to a demographic PERSON: the lane's SCIM
-# client provisions the Basic user at each node, and a User that exists
-# already (409) is kept.
-for root in "${NODE_A%/ferroehr/*}" "${NODE_B%/ferroehr/*}"; do
+# FerroEHR binds every Basic login to a demographic PERSON and lets it hold the
+# scopes a grant names. At each node the operator command grants the lane's SCIM
+# client provisioning, that client provisions the Basic user (a User that
+# exists already, 409, is kept), and the operator command grants the user its
+# scopes, which the running node takes up a moment later.
+# grant NODE ARGS...: one `ferroehr party-binding grant` in the node's container.
+grant() {
+  local node="$1"
+  shift
+  : >"$WORK/answer"
+  compose exec -T "ferroehr-$node" /usr/local/bin/ferroehr party-binding grant "$@" \
+    >"$WORK/answer" 2>"$WORK/curl.err" </dev/null ||
+    fail FerroEHR "node $node party-binding grant" "the operator command refused"
+}
+
+for entry in "a $NODE_A" "b $NODE_B"; do
+  read -r node base <<<"$entry"
+  root="${base%/ferroehr/*}"
+  step FerroEHR "node $node: party-binding grant (the SCIM client)"
+  grant "$node" --issuer "$ISSUER" --client-id family-e2e-scim --operation scim_provision \
+    --element binding_issuer=urn:ferroehr:basic-user --element token_scope=ferroehr/scim
   step FerroEHR "$root: POST /scim/v2/Users (the Basic user)"
   scim_token="$(token family-e2e-scim ferroehr/scim)"
   status="$(call POST "$root/scim/v2/Users" -H "Authorization: Bearer $scim_token" \
     -H 'Content-Type: application/scim+json' \
     --data '{"schemas":["urn:ietf:params:scim:schemas:core:2.0:User","urn:ietf:params:scim:schemas:extension:ferrohealth:2.0:User"],"userName":"ferroehr","urn:ietf:params:scim:schemas:extension:ferrohealth:2.0:User":{"loginIdentifier":"ferroehr"}}')"
   [[ "$status" == 201 || "$status" == 409 ]] || fail FerroEHR "$root POST /scim/v2/Users" "answered $status"
+  step FerroEHR "node $node: party-binding grant (the Basic user's scopes)"
+  grant "$node" --basic-user ferroehr --operation hold_scopes \
+    --element 'scope=user/composition-*.cruds' --element 'scope=user/template-*.cruds' \
+    --element 'scope=user/aql-*.cruds'
+  wait_for FerroEHR "node $node GET /definition/template/adl1.4 (the granted scopes)" \
+    "$base/definition/template/adl1.4" 120 -u "$CDR_USER"
 done
 
 # FerroPIX: both sites feed the patient, and the cross-reference links them.

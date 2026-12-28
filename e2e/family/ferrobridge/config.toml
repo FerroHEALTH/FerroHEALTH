@@ -41,6 +41,12 @@ lookup_key_file = "/run/secrets/ferrobridge-lookup-key"
 id = "family-e2e"
 key_file = "/run/secrets/ferrobridge-seal-key"
 
+# Under which patient number each composition came in is sealed with a key of
+# its own, without which the facade does not start.
+[[state.numbers.keys]]
+id = "family-e2e"
+key_file = "/run/secrets/ferrobridge-numbers-key"
+
 # FerroPIX, reached over loopback in the issuer's network namespace. Every EHR
 # subject is the patient's pseudonym in the pseudonym domain, which the
 # bridge's client mints and reads over ITI-83.

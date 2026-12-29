@@ -83,7 +83,7 @@ x-db-ca: &db-ca
 # One FerroEHR node; each service below adds its database and system_id.
 x-ferroehr-node: &ferroehr-node
   <<: *hardened
-  image: ghcr.io/ferrohealth/ferroehr:6.0.0-rc18@sha256:7475d82f8aca7e7fe467d2b4610a8e6feaee6051bd758c9f7832d3f3267e71a6
+  image: ghcr.io/ferrohealth/ferroehr:6.0.0-rc19@sha256:74877b356843ada1e56cde912b206ef5b0ac566ade18a44449c1aff146b052fe
   restart: unless-stopped
   configs:
     - source: ferroehr-config
@@ -117,7 +117,7 @@ x-ferroehr-role-password: &ferroehr-role-password
 
 # One node's database, FerroEHR's own PostgreSQL image.
 x-ferroehr-postgres: &ferroehr-postgres
-  image: ghcr.io/ferrohealth/ferroehr-postgres:6.0.0-rc18@sha256:cbda8aaa2f2bcc715ec3692cfdadaa2e72cfb729c2f4aea06a165ce301b48ef1
+  image: ghcr.io/ferrohealth/ferroehr-postgres:6.0.0-rc19@sha256:ab4e1c8ad136a7da7ef9b68b7126dcc601e1470d54e91b91619a114cce8959fa
   restart: unless-stopped
   command: *postgres-tls-command
   # The superuser's password and the role's, which 20-role-password.sh sets,

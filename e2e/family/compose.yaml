@@ -427,7 +427,7 @@ services:
   # are file secrets run.sh writes under .work/.
   ferropix:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferropix:0.0.76@sha256:cf8352c31d847be455ac9c89a761eac916deca4489b26402783bd22491515c85
+    image: ghcr.io/ferrohealth/ferropix:0.0.77@sha256:5e8a2d96057a1d7d2be0a60760a4c682bf8da724a18a890064f3a2947b12d934
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:

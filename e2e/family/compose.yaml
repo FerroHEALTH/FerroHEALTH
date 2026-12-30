@@ -306,7 +306,7 @@ services:
   # facade compiles them at boot against the templates the CDR serves.
   ferrobridge:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrobridge:0.0.48@sha256:7a405daa1951c16dfc533bfefdcc18d7b46906565cd50059cbbbd8d949aace60
+    image: ghcr.io/ferrohealth/ferrobridge:0.0.49@sha256:8bab4d46d3422bffbc0f06616fb5f065452a1ade795f1f76e75593c85bd66456
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:

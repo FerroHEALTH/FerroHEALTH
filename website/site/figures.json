@@ -18,7 +18,7 @@
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-medical-test-report.json": {
       "label": "Medical test report",
-      "message": "137/137 held"
+      "message": "257/257 held"
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/eehrxf-draft-imaging.json": {
       "label": "Imaging report",
@@ -34,7 +34,7 @@
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-core.json": {
       "label": "Core 1.0.1",
-      "message": "86/88 valid"
+      "message": "95/113 valid"
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-laboratory.json": {
       "label": "Laboratory 9.2.0",
@@ -46,7 +46,7 @@
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-mvc.json": {
       "label": "MVC 10.1.0",
-      "message": "117/122 codes"
+      "message": "135/159 codes"
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/myhealth-eu-euvac.json": {
       "label": "EuVAC 10.0.0-preview",
@@ -158,7 +158,7 @@
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroBRIDGE/main/conformance/badges/post-quantum.json": {
       "label": "post-quantum",
-      "message": "23/23"
+      "message": "28/37"
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroFED/main/conformance/post-quantum-badge.json": {
       "label": "post-quantum",
@@ -170,7 +170,7 @@
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroSMART/main/conformance/badges/post-quantum.json": {
       "label": "post-quantum",
-      "message": "21/39"
+      "message": "28/50"
     },
     "https://raw.githubusercontent.com/FerroHEALTH/FerroSYS/main/conformance/badges/post-quantum.json": {
       "label": "post-quantum",
@@ -197,53 +197,53 @@
     "FerroEHR": {
       "tag": "v5.7.0",
       "published": "2026-11-11",
-      "pushed": "2026-12-24"
+      "pushed": "2026-12-31"
     },
     "FerroTERM": {
-      "tag": "v0.8.0",
-      "published": "2026-12-24",
-      "pushed": "2026-12-24"
+      "tag": "v0.8.6",
+      "published": "2026-12-26",
+      "pushed": "2026-12-31"
     },
     "FerroBRIDGE": {
-      "tag": "v0.0.43",
-      "published": "2026-12-23",
-      "pushed": "2026-12-24"
+      "tag": "v0.0.51",
+      "published": "2026-12-31",
+      "pushed": "2026-12-31"
     },
     "FerroFED": {
       "tag": "v0.0.32",
       "published": "2026-12-23",
-      "pushed": "2026-12-24"
+      "pushed": "2026-12-31"
     },
     "FerroPIX": {
-      "tag": "v0.0.70",
-      "published": "2026-12-24",
-      "pushed": "2026-12-24"
+      "tag": "v0.0.79",
+      "published": "2026-12-31",
+      "pushed": "2026-12-31"
     },
     "FerroSMART": {
       "prefix": "ferrosmart-",
-      "tag": "ferrosmart-v0.25.0",
-      "published": "2026-12-24",
-      "pushed": "2026-12-24"
+      "tag": "ferrosmart-v0.28.1",
+      "published": "2026-12-31",
+      "pushed": "2026-12-31"
     },
     "FerroTASK": {
       "tag": "v0.0.11",
       "published": "2026-12-24",
-      "pushed": "2026-12-24"
+      "pushed": "2026-12-31"
     },
     "FerroFORMS": {
       "tag": "v0.1.1",
       "published": "2026-10-01",
-      "pushed": "2026-11-29"
+      "pushed": "2026-12-27"
     },
     "FerroAUDIT": {
       "tag": "v0.50.1",
       "published": "2026-12-22",
-      "pushed": "2026-12-22"
+      "pushed": "2026-12-29"
     },
     "FerroUI": {
-      "tag": "v0.36.1",
-      "published": "2026-12-24",
-      "pushed": "2026-12-24"
+      "tag": "v0.36.3",
+      "published": "2026-12-26",
+      "pushed": "2026-12-30"
     }
   }
 }

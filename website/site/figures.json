@@ -221,7 +221,7 @@
     },
     "FerroSMART": {
       "prefix": "ferrosmart-",
-      "tag": "ferrosmart-v0.28.1",
+      "tag": "ferrosmart-v0.28.2",
       "published": "2026-12-31",
       "pushed": "2026-12-31"
     },

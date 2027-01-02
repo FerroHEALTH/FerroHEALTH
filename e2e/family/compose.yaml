@@ -310,7 +310,7 @@ services:
   # facade compiles them at boot against the templates the CDR serves.
   ferrobridge:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferrobridge:0.0.50@sha256:e6eea7ed7786651b8c23f710e2fa3bf7d3a686450723f3589e1b93c3d4d928f1
+    image: ghcr.io/ferrohealth/ferrobridge:0.0.51@sha256:de37a44312f95174b896100e4ca3417a7048381904a125ad4900b94445ae15c6
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
@@ -431,7 +431,7 @@ services:
   # are file secrets run.sh writes under .work/.
   ferropix:
     <<: *hardened
-    image: ghcr.io/ferrohealth/ferropix:0.0.79@sha256:7d3e3e8329efc01d96bd549d0b8f3e9e25ccd4f1010fae049326997e2fc45862
+    image: ghcr.io/ferrohealth/ferropix:0.0.80@sha256:a3eb3bbd44b70f6ad59d1129d7b61c4f270dc71d649785865b482f465f710a13
     restart: unless-stopped
     network_mode: service:issuer
     depends_on:
